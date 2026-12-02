@@ -1,0 +1,1658 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulator CAT ProASN 2026 — Pemetaan Potensi & Kompetensi ASN</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(226, 232, 240, 0.9);
+    }
+    .cat-header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #1d4ed8 100%);
+    }
+    @keyframes pulse-fast {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.55; }
+    }
+    .timer-warning {
+      animation: pulse-fast 1s infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOP HEADER -->
+  <header class="cat-header text-white shadow-lg sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center font-extrabold text-lg tracking-tight">
+          CAT
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-bold text-base sm:text-lg leading-tight">Simulator ProASN 2026</h1>
+            <span class="hidden sm:inline-block text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-200 border border-amber-300/30">
+              CACT BKN Mode
+            </span>
+          </div>
+          <p class="text-xs text-blue-200">Manajerial • Sosial Kultural • Literasi Digital • Potensi</p>
+        </div>
+      </div>
+
+      <!-- Active Exam Status Bar -->
+      <div id="exam-topbar-controls" class="hidden flex items-center gap-3 sm:gap-4">
+        <div class="text-right hidden md:block">
+          <div id="topbar-participant" class="text-xs font-semibold text-white">Peserta Simulasi</div>
+          <div id="topbar-level" class="text-[11px] text-blue-200">Level 3 • Ahli Muda</div>
+        </div>
+        <div class="bg-slate-900/70 border border-white/20 px-3.5 py-1.5 rounded-xl flex items-center gap-2">
+          <span class="text-[11px] uppercase tracking-wider text-blue-200 font-semibold">Sisa Waktu</span>
+          <span id="timer-display" class="font-mono font-extrabold text-lg text-emerald-300">35:00</span>
+        </div>
+        <button onclick="confirmFinishExam()" class="bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-bold px-3.5 py-2 rounded-xl shadow transition">
+          Selesai Ujian
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6">
+
+    <!-- ==================== VIEW 1: LOBBY / SETUP ==================== -->
+    <section id="view-lobby" class="max-w-4xl mx-auto space-y-6">
+      <div class="glass-card rounded-2xl p-6 sm:p-8 shadow-sm">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-200">
+          <div>
+            <span class="inline-block text-xs font-bold uppercase tracking-wider text-blue-700 bg-blue-50 px-3 py-1 rounded-full mb-2">
+              Persiapan Manajemen Talenta ASN
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Simulasi & Bedah Pola Pikir ProASN</h2>
+            <p class="text-sm text-slate-600 mt-1">
+              Soal dan urutan opsi jawaban diacak otomatis untuk setiap peserta dan setiap sesi baru, dilengkapi analisa radar kompetensi dan sesi bedah jebakan soal.
+            </p>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-center shrink-0">
+            <div class="text-xs text-slate-500 font-medium">Bank Soal Aktif</div>
+            <div id="bank-count-badge" class="text-2xl font-extrabold text-blue-700">32 Soal</div>
+            <div id="bank-source-badge" class="text-[11px] text-emerald-600 font-semibold">Database Bawaan Siap</div>
+          </div>
+        </div>
+
+        <!-- Form Konfigurasi -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mt-6">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Nama Peserta (Opsional)</label>
+            <input id="input-name" type="text" placeholder="Contoh: Usman Mekka / ASN DP3AKB"
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 bg-white" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Target Jenjang Kompetensi</label>
+            <select id="input-level" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-600 bg-white">
+              <option value="ALL">Semua Jenjang (Campuran Level 2 & Level 3)</option>
+              <option value="Level 3" selected>Level 3 — Ahli Muda / Pengawas (Eselon IV)</option>
+              <option value="Level 2">Level 2 — Ahli Pertama / Staf Pelaksana</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Paket Simulasi</label>
+            <select id="input-mode" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-600 bg-white">
+              <option value="FULL">Simulasi Penuh (25 Soal • 30 Menit)</option>
+              <option value="SPRINT">Latihan Cepat / Sprint (12 Soal • 15 Menit)</option>
+              <option value="MANAJERIAL">Fokus Manajerial & Soskul (15 Soal • 18 Menit)</option>
+              <option value="POTENSI">Fokus Potensi: Logika & Numerik (8 Soal • 10 Menit)</option>
+              <option value="LITDIG">Fokus Literasi Digital (6 Soal • 8 Menit)</option>
+            </select>
+          </div>
+
+          <div class="flex flex-col justify-end">
+            <button onclick="startExam()"
+              class="w-full bg-blue-700 hover:bg-blue-800 text-white font-bold py-3 px-6 rounded-xl shadow-md hover:shadow-lg transition flex items-center justify-center gap-2 text-sm sm:text-base">
+              <span>Mulai Simulasi Sekarang</span>
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Panduan Singkat Skor -->
+        <div class="mt-6 pt-5 border-t border-slate-200 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+          <div class="bg-blue-50/70 border border-blue-100 rounded-xl p-3">
+            <div class="font-bold text-blue-900 mb-0.5">1. SJT Manajerial & Soskul</div>
+            <p class="text-slate-600">Sistem skor bertingkat <strong>1 s.d. 5</strong>. Cari tindakan proaktif, berbasis data, dan memperbaiki sistem/SOP.</p>
+          </div>
+          <div class="bg-indigo-50/70 border border-indigo-100 rounded-xl p-3">
+            <div class="font-bold text-indigo-900 mb-0.5">2. Literasi Digital</div>
+            <p class="text-slate-600">Skor bertingkat <strong>1 s.d. 5</strong>. Utamakan perlindungan data pribadi (UU PDP), akses terbatas, dan verifikasi info.</p>
+          </div>
+          <div class="bg-emerald-50/70 border border-emerald-100 rounded-xl p-3">
+            <div class="font-bold text-emerald-900 mb-0.5">3. Potensi (Logika & Numerik)</div>
+            <p class="text-slate-600">Skor <strong>5 (Benar) / 0 (Salah)</strong>. Jaga ritme di bawah 60 detik per soal; jangan terjebak satu soal hitungan.</p>
+          </div>
+        </div>
+
+        <!-- Optional External Google Sheets Loader -->
+        <details class="mt-5 bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs">
+          <summary class="font-bold text-slate-700 cursor-pointer select-none">
+            + Ekspansi Bank Soal via Google Sheets (Opsional untuk Admin)
+          </summary>
+          <div class="mt-3 space-y-2.5 text-slate-600">
+            <p>Ingin menambah ratusan soal tanpa mengedit kode? Publish Google Sheets ke format <strong>CSV</strong> (File &rarr; Bagikan &rarr; Publikasikan di web &rarr; CSV), lalu tempel tautannya di bawah ini.</p>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="csv-url-input" type="url" placeholder="https://docs.google.com/spreadsheets/d/.../pub?output=csv"
+                class="flex-1 px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs" />
+              <button onclick="loadExternalCSV()" class="bg-slate-800 hover:bg-slate-900 text-white font-semibold px-4 py-2 rounded-lg shrink-0">
+                Muat Soal CSV
+              </button>
+            </div>
+            <p class="text-[11px] text-slate-500">
+              Header kolom CSV wajib: <code>cluster,sub,level,type,question,opt1,score1,fb1,opt2,score2,fb2,opt3,score3,fb3,opt4,score4,fb4,opt5,score5,fb5,rationale,takeaway</code>
+            </p>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: EXAM WORKSPACE ==================== -->
+    <section id="view-exam" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      
+      <!-- Left: Question Area -->
+      <div class="lg:col-span-8 glass-card rounded-2xl p-5 sm:p-7 shadow-sm">
+        <!-- Question Metadata -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-200">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="q-number-badge" class="bg-slate-900 text-white text-xs font-extrabold px-3 py-1 rounded-lg">
+              Soal 1 / 25
+            </span>
+            <span id="q-cluster-badge" class="bg-blue-100 text-blue-800 text-xs font-bold px-2.5 py-1 rounded-lg">
+              Manajerial
+            </span>
+            <span id="q-sub-badge" class="bg-slate-100 text-slate-700 text-xs font-semibold px-2.5 py-1 rounded-lg">
+              Integritas
+            </span>
+          </div>
+          <span id="q-level-badge" class="text-xs font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 px-2.5 py-1 rounded-lg">
+            Level 3
+          </span>
+        </div>
+
+        <!-- Question Text -->
+        <div class="mt-5">
+          <p id="q-text" class="text-base sm:text-[17px] leading-relaxed font-medium text-slate-800 whitespace-pre-line">
+            Memuat soal...
+          </p>
+        </div>
+
+        <!-- Options List -->
+        <div id="options-container" class="mt-6 space-y-3">
+          <!-- Rendered dynamically -->
+        </div>
+
+        <!-- Bottom Navigation Buttons -->
+        <div class="mt-8 pt-5 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <button id="btn-prev" onclick="prevQuestion()"
+            class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-sm disabled:opacity-40 transition">
+            &larr; Sebelumnya
+          </button>
+
+          <button id="btn-doubt" onclick="toggleDoubt()"
+            class="px-4 py-2.5 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold text-sm transition flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+            <span id="btn-doubt-text">Ragu-Ragu</span>
+          </button>
+
+          <button id="btn-next" onclick="nextQuestion()"
+            class="px-5 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-bold text-sm shadow transition">
+            Simpan &amp; Lanjut &rarr;
+          </button>
+        </div>
+      </div>
+
+      <!-- Right: CAT Navigation Matrix -->
+      <aside class="lg:col-span-4 glass-card rounded-2xl p-5 shadow-sm lg:sticky lg:top-20">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+          <h3 class="font-bold text-sm text-slate-800">Navigasi Nomor Soal</h3>
+          <span id="progress-text" class="text-xs font-bold text-blue-700">0/25 Dijawab</span>
+        </div>
+
+        <!-- Legend -->
+        <div class="grid grid-cols-3 gap-2 my-3 text-[11px] font-semibold text-slate-600">
+          <div class="flex items-center gap-1.5">
+            <span class="w-3 h-3 rounded bg-emerald-600 inline-block"></span> Dijawab
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-3 h-3 rounded bg-amber-400 inline-block"></span> Ragu
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-3 h-3 rounded bg-slate-200 inline-block"></span> Kosong
+          </div>
+        </div>
+
+        <!-- Number Grid -->
+        <div id="nav-grid" class="grid grid-cols-5 gap-2 mt-4 max-h-72 overflow-y-auto pr-1">
+          <!-- Rendered dynamically -->
+        </div>
+
+        <div class="mt-5 pt-4 border-t border-slate-200">
+          <button onclick="confirmFinishExam()"
+            class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition">
+            Selesai &amp; Lihat Hasil Analisa
+          </button>
+        </div>
+      </aside>
+    </section>
+
+    <!-- ==================== VIEW 3: ANALYTICS & BEDAH SOAL ==================== -->
+    <section id="view-result" class="hidden space-y-6">
+      
+      <!-- Top Score & Radar Summary -->
+      <div class="glass-card rounded-2xl p-6 sm:p-8 shadow-sm">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-200">
+          <div>
+            <span class="inline-block text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full mb-1.5">
+              Laporan Hasil Simulasi &amp; Pemetaan
+            </span>
+            <h2 id="res-title" class="text-2xl font-extrabold text-slate-900">Hasil Evaluasi Kompetensi</h2>
+            <p id="res-subtitle" class="text-sm text-slate-600 mt-0.5">Peserta: ASN • Target: Level 3</p>
+          </div>
+          <div class="flex flex-wrap gap-2.5">
+            <button onclick="restartSameConfig()"
+              class="px-4 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-bold text-xs sm:text-sm shadow transition">
+              Mulai Simulasi Baru (Acak Soal)
+            </button>
+            <button onclick="backToLobby()"
+              class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs sm:text-sm transition">
+              Ubah Paket / Jenjang
+            </button>
+          </div>
+        </div>
+
+        <!-- 4 KPI Cards -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
+            <div class="text-xs font-semibold text-slate-500">Total Skor Capaian</div>
+            <div id="kpi-total-score" class="text-2xl sm:text-3xl font-extrabold text-blue-700 mt-1">0 / 125</div>
+            <div id="kpi-percent" class="text-xs font-bold text-slate-600 mt-1">0% Optimal</div>
+          </div>
+
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
+            <div class="text-xs font-semibold text-slate-500">Predikat Kesiapan</div>
+            <div id="kpi-predicate" class="text-lg sm:text-xl font-extrabold text-emerald-700 mt-1">-</div>
+            <div id="kpi-optimal-count" class="text-xs text-slate-600 mt-1">0 soal skor maksimal</div>
+          </div>
+
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
+            <div class="text-xs font-semibold text-slate-500">Rata-Rata Kecepatan</div>
+            <div id="kpi-avg-time" class="text-2xl sm:text-3xl font-extrabold text-slate-800 mt-1">0 dtk</div>
+            <div id="kpi-time-note" class="text-xs text-slate-600 mt-1">Target ideal &lt; 60 dtk/soal</div>
+          </div>
+
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
+            <div class="text-xs font-semibold text-slate-500">Klaster Terkuat</div>
+            <div id="kpi-strongest" class="text-lg sm:text-xl font-extrabold text-indigo-700 mt-1">-</div>
+            <div id="kpi-weakest" class="text-xs text-rose-600 font-semibold mt-1">Perlu atensi: -</div>
+          </div>
+        </div>
+
+        <!-- Radar Chart + Automated Mindset Diagnosis -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-6 items-center">
+          <div class="lg:col-span-5 bg-white border border-slate-200 rounded-2xl p-4">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 text-center mb-2">Peta Radar Kompetensi &amp; Potensi</h3>
+            <div class="relative h-64 w-full">
+              <canvas id="radarChart"></canvas>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 space-y-4">
+            <div class="bg-blue-50/80 border border-blue-200 rounded-2xl p-5">
+              <h3 class="font-extrabold text-blue-950 text-base flex items-center gap-2">
+                <span>Analisa Otomatis Pola Pikir &amp; Strategi CAT</span>
+              </h3>
+              <ul id="diagnosis-list" class="mt-3 space-y-2.5 text-sm text-slate-700 list-disc pl-5">
+                <!-- Populated by JS -->
+              </ul>
+            </div>
+
+            <!-- Cluster Breakdown Bars -->
+            <div id="cluster-bars" class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== SESI BEDAH SOAL INTERAKTIF ==================== -->
+      <div class="glass-card rounded-2xl p-6 sm:p-8 shadow-sm">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-slate-200">
+          <div>
+            <span class="inline-block text-xs font-bold uppercase tracking-wider text-amber-700 bg-amber-50 border border-amber-200 px-3 py-1 rounded-full mb-1.5">
+              Sesi Bedah Soal &amp; Pola Pikir Asesor
+            </span>
+            <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900">Evaluasi Jawaban vs. Kunci Maksimal</h3>
+            <p class="text-sm text-slate-600 mt-0.5">
+              Pelajari alasan mengapa opsi pilihan Anda terjebak atau kurang maksimal, serta prinsip pegangan untuk menjawab soal sejenis.
+            </p>
+          </div>
+
+          <!-- Filter Buttons -->
+          <div class="flex flex-wrap gap-2">
+            <button onclick="filterReview('NEEDS_REVIEW')" id="filter-NEEDS_REVIEW"
+              class="review-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-600 text-white shadow-sm transition">
+              Wajib Dibedah (&lt; Skor 5)
+            </button>
+            <button onclick="filterReview('ALL')" id="filter-ALL"
+              class="review-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+              Semua Soal
+            </button>
+            <button onclick="filterReview('OPTIMAL')" id="filter-OPTIMAL"
+              class="review-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+              Sudah Optimal (Skor 5)
+            </button>
+          </div>
+        </div>
+
+        <!-- Secondary Cluster Filter -->
+        <div class="flex flex-wrap items-center gap-2 mt-4">
+          <span class="text-xs font-bold text-slate-500 mr-1">Filter Klaster:</span>
+          <button onclick="filterCluster('ALL')" id="cfilter-ALL" class="cfilter-btn px-3 py-1 rounded-lg text-xs font-bold bg-slate-800 text-white">Semua</button>
+          <button onclick="filterCluster('Manajerial')" id="cfilter-Manajerial" class="cfilter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700">Manajerial</button>
+          <button onclick="filterCluster('Sosial Kultural')" id="cfilter-Sosial Kultural" class="cfilter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700">Sosial Kultural</button>
+          <button onclick="filterCluster('Literasi Digital')" id="cfilter-Literasi Digital" class="cfilter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700">Literasi Digital</button>
+          <button onclick="filterCluster('Potensi')" id="cfilter-Potensi" class="cfilter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700">Potensi (Logika &amp; Numerik)</button>
+        </div>
+
+        <!-- Review Cards Container -->
+        <div id="review-cards-container" class="mt-6 space-y-6">
+          <!-- Rendered dynamically -->
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <footer class="text-center text-xs text-slate-500 py-6 border-t border-slate-200 mt-10">
+    Simulator CAT ProASN 2026 • Dirancang untuk Latihan Mandiri &amp; Penguatan Manajemen Talenta ASN
+  </footer>
+
+  <!-- ==================== JAVASCRIPT & DATABASE SOAL ==================== -->
+  <script>
+    // =========================================================================
+    // 1. MASTER DATABASE SOAL (32 SOAL TERKALIBRASI PROASN BKN 2026)
+    // =========================================================================
+    const DEFAULT_QUESTION_BANK = [
+      // -------------------- MANAJERIAL (12 SOAL) --------------------
+      {
+        id: 1,
+        cluster: "Manajerial",
+        sub: "Integritas",
+        level: "Level 3",
+        type: "SJT",
+        question: "Saat melakukan verifikasi pertanggungjawaban keuangan kegiatan di unit Anda, ditemukan kuitansi belanja konsumsi rapat yang nominalnya dinaikkan dari harga riil di lapangan. Staf pelaksana beralasan selisih tersebut dipakai untuk menutupi biaya transportasi panitia yang tidak teranggarkan di DPA. Sikap Anda sebagai Pejabat Fungsional Ahli Muda adalah:",
+        options: [
+          { text: "Menolak kuitansi tersebut, menjelaskan risiko temuan audit BPK/Inspektorat, dan membantu merumuskan mekanisme pergeseran anggaran atau pertanggungjawaban yang sah sesuai regulasi.", score: 5, feedback: "Tepat sekali! Anda menjaga integritas tanpa bersikap kaku, serta memberi solusi administratif yang sah." },
+          { text: "Menolak kuitansi tersebut dan meminta staf pelaksana menggantinya dengan bukti transaksi riil tanpa perlu mencari solusi untuk biaya transportasinya.", score: 4, feedback: "Sudah berintegritas, tetapi di Level 3 Anda diharapkan juga membimbing solusi perencanaan/penganggaran agar masalah tidak berulang." },
+          { text: "Melaporkan staf tersebut secara tertulis kepada Kepala Dinas agar segera dijatuhi sanksi disiplin karena memanipulasi bukti.", score: 3, feedback: "Terlalu reaktif menghukum sebelum melakukan pembinaan dan perbaikan prosedur di internal tim." },
+          { text: "Meminta staf tersebut membuat surat pernyataan tanggung jawab mutlak pribadi agar jika ada pemeriksaan, risiko tidak menimpa Anda.", score: 2, feedback: "Jebakan! Membiarkan pelanggaran administratif dengan berlindung di balik surat pernyataan tetap melanggar integritas." },
+          { text: "Menyetujuinya kali ini saja karena uangnya digunakan untuk kepentingan kegiatan kantor, bukan untuk kepentingan pribadi staf.", score: 1, feedback: "Melanggar aturan pengelolaan keuangan negara; tujuan baik tidak membenarkan manipulasi SPJ." }
+        ],
+        rationale: "Indikator Integritas Level 3 menuntut ASN memastikan anggota tim mematuhi aturan dan kode etik, sekaligus membimbing perbaikan mekanisme kerja agar selaras dengan regulasi keuangan.",
+        takeaway: "Tolak manipulasi administrasi secara tegas, edukasi risiko auditnya, lalu arahkan ke solusi prosedural yang sah."
+      },
+      {
+        id: 2,
+        cluster: "Manajerial",
+        sub: "Integritas",
+        level: "Level 2",
+        type: "SJT",
+        question: "Seorang rekan kerja mengajak Anda pulang kantor 30 menit lebih awal dari jam kerja resmi karena pekerjaan hari itu sudah selesai dan pimpinan sedang dinas luar kota. Respons Anda adalah:",
+        options: [
+          { text: "Menolak dengan sopan, tetap berada di kantor hingga jam pulang resmi, dan memanfaatkan waktu tersisa untuk merapikan arsip atau menyiapkan bahan kerja besok.", score: 5, feedback: "Optimal! Menunjukkan kedisiplinan diri tanpa harus merusak hubungan baik dengan rekan kerja." },
+          { text: "Menolak ajakannya dan mengingatkan bahwa absensi elektronik tetap dipantau oleh bagian kepegawaian.", score: 4, feedback: "Baik, namun lebih kuat jika diisi dengan aktivitas produktif sambil memberi teladan positif." },
+          { text: "Ikut pulang lebih awal tetapi tetap mengisi daftar hadir pulang secara daring dari rumah.", score: 1, feedback: "Pelanggaran disiplin berat (manipulasi presensi) dan merusak integritas pribadi." },
+          { text: "Mengizinkan rekan tersebut pulang duluan sementara Anda tetap tinggal di kantor agar ada yang berjaga.", score: 2, feedback: "Membiarkan rekan melanggar ketentuan jam kerja tanpa alasan kedinasan yang sah." },
+          { text: "Langsung memotret meja rekan yang kosong dan mengirimkannya ke grup pimpinan.", score: 3, feedback: "Kurang bijak secara komunikasi; lebih baik ingatkan secara persuasif terlebih dahulu." }
+        ],
+        rationale: "Pada Level 2, integritas diukur dari konsistensi mematuhi aturan organisasi meskipun tanpa pengawasan langsung pimpinan.",
+        takeaway: "Kepatuhan terhadap aturan berlaku sama baik saat pimpinan ada maupun tidak ada di tempat."
+      },
+      {
+        id: 3,
+        cluster: "Manajerial",
+        sub: "Kerja Sama",
+        level: "Level 3",
+        type: "SJT",
+        question: "Program penurunan angka stunting memerlukan sinkronisasi data antara bidang teknis, UPT kecamatan, dan kader lapangan. Namun, masing-masing pihak berjalan sendiri-sendiri dengan format laporan berbeda sehingga data kabupaten sering terlambat terkompilasi. Langkah strategis Anda adalah:",
+        options: [
+          { text: "Menginisiasi forum koordinasi lintas unit, menyepakati satu standar kamus data dan jadwal pelaporan bersama, serta membangun kanal pemantauan progres yang transparan.", score: 5, feedback: "Sempurna! Mengatasi ego sektoral melalui penyamaan standar kerja dan transparansi lintas unit." },
+          { text: "Membuat format tabel baru sendiri lalu mengirimkannya ke seluruh UPT untuk wajib diisi mulai bulan depan.", score: 3, feedback: "Instruksi satu arah tanpa melibatkan unit terkait berisiko memicu resistensi dan kebingungan teknis di lapangan." },
+          { text: "Mengusulkan kepada pimpinan agar menerbitkan surat teguran bagi UPT yang paling lambat menyetor data.", score: 2, feedback: "Pendekatan sanksi belum menyentuh akar masalah berupa perbedaan format dan kurangnya koordinasi." },
+          { text: "Mengumpulkan data seadanya dari unit yang sudah siap agar laporan kabupaten tetap bisa dikirim tepat waktu.", score: 2, feedback: "Mengorbankan akurasi dan kelengkapan data lintas sektor." },
+          { text: "Menyerahkan penyelesaian perbedaan format data tersebut kepada masing-masing kepala bidang terkait.", score: 1, feedback: "Pasif dan melepas peran koordinasi sebagai fungsional perencana/koordinator teknis." }
+        ],
+        rationale: "Kerja Sama Level 3 berfokus pada membangun sinergi antar-unit kerja, menyepakati standar bersama, dan menghilangkan hambatan koordinasi lintas fungsi.",
+        takeaway: "Sinergi lintas unit lahir dari kesepakatan standar kerja bersama, bukan instruksi sepihak."
+      },
+      {
+        id: 4,
+        cluster: "Manajerial",
+        sub: "Kerja Sama",
+        level: "Level 2",
+        type: "SJT",
+        question: "Dalam sebuah tim penyusun dokumen perencanaan, salah satu anggota tim mendadak jatuh sakit menjelang tenggat waktu pengumpulan draf. Sebagai sesama anggota tim, tindakan Anda adalah:",
+        options: [
+          { text: "Segera berkoordinasi dengan ketua tim untuk membagi porsi pekerjaan rekan yang sakit agar target tim tetap selesai tepat waktu.", score: 5, feedback: "Tepat! Aktif mengambil inisiatif membantu tim secara terkoordinasi." },
+          { text: "Mengerjakan seluruh bagian rekan tersebut sendirian tanpa memberi tahu ketua tim agar terlihat berdedikasi.", score: 3, feedback: "Niatnya baik, tetapi bekerja tanpa koordinasi berisiko tumpang tindih atau kelelahan." },
+          { text: "Menunggu rekan tersebut sembuh baru melanjutkan bagiannya karena pembagian tugas sudah ditetapkan sejak awal.", score: 1, feedback: "Kaku dan mengorbankan target kolektif tim." },
+          { text: "Melaporkan kepada ketua tim bahwa draf pasti terlambat karena ada anggota yang sakit.", score: 2, feedback: "Hanya melaporkan hambatan tanpa menawarkan kontribusi solusi." },
+          { text: "Menghubungi rekan yang sakit agar tetap mengirimkan bahan mentahnya dari rumah sakit.", score: 2, feedback: "Kurang berempati terhadap kondisi kesehatan rekan kerja." }
+        ],
+        rationale: "Level 2 Kerja Sama menekankan kesediaan membantu rekan satu tim dan berkoordinasi demi tercapainya target kelompok.",
+        takeaway: "Utamakan keberhasilan tim melalui pembagian beban kerja yang terkoordinasi saat terjadi kendala."
+      },
+      {
+        id: 5,
+        cluster: "Manajerial",
+        sub: "Komunikasi",
+        level: "Level 3",
+        type: "SJT",
+        question: "Anda diminta memaparkan usulan perubahan skema anggaran yang cukup teknis di hadapan forum rapat lintas OPD yang sebagian besar pesertanya berasal dari latar belakang non-perencanaan. Agar pesan Anda efektif dan mendapat dukungan, cara Anda menyampaikan adalah:",
+        options: [
+          { text: "Menyederhanakan istilah teknis ke dalam bahasa dampak manfaat bagi masyarakat, menggunakan visualisasi perbandingan yang ringkas, serta membuka ruang tanya jawab interaktif.", score: 5, feedback: "Sangat efektif! Komunikasi Level 3 mampu menyesuaikan gaya bahasa dan visualisasi sesuai profil audiens." },
+          { text: "Membacakan seluruh regulasi dan rumus perhitungan secara lengkap dan rinci agar tidak ada dasar hukum yang terlewat.", score: 2, feedback: "Terlalu birokratis; audiens non-teknis akan kehilangan fokus pada inti pesan." },
+          { text: "Membagikan salinan dokumen tebal sebelum rapat dan langsung meminta persetujuan peserta di awal sesi.", score: 2, feedback: "Memaksakan persetujuan tanpa membangun pemahaman bersama terlebih dahulu." },
+          { text: "Menyerahkan slide presentasi kepada moderator rapat untuk dibacakan agar lebih netral.", score: 1, feedback: "Menghindari tanggung jawab komunikasi sebagai penyusun konsep." },
+          { text: "Fokus menjelaskan hanya kepada peserta yang terlihat paham perencanaan agar diskusi berjalan cepat.", score: 3, feedback: "Mengabaikan pemangku kepentingan lain yang suaranya juga menentukan keberhasilan program." }
+        ],
+        rationale: "Komunikasi Level 3 menuntut kemampuan mengemas informasi kompleks menjadi pesan yang mudah dipahami berbagai pemangku kepentingan dan membangun kesepahaman.",
+        takeaway: "Terjemahkan bahasa teknis menjadi bahasa manfaat dan visual yang mudah dicerna audiens lintas sektor."
+      },
+      {
+        id: 6,
+        cluster: "Manajerial",
+        sub: "Orientasi pada Hasil",
+        level: "Level 3",
+        type: "SJT",
+        question: "Evaluasi semester pertama menunjukkan bahwa meskipun seluruh kegiatan pelatihan pemberdayaan telah terlaksana 100% sesuai jadwal, dampak peningkatan keterampilan peserta di desa belum terukur dengan jelas. Sebagai Perencana Ahli Muda, langkah Anda adalah:",
+        options: [
+          { text: "Merancang instrumen evaluasi pasca-pelatihan (pre-test, post-test, dan pemantauan tindak lanjut 3 bulan) serta mengintegrasikannya ke dalam kerangka acuan kegiatan berikutnya.", score: 5, feedback: "Tepat sasaran! Menggeser fokus dari sekadar serapan output menjadi pengukuran outcome yang terstandar." },
+          { text: "Melaporkan bahwa seluruh target fisik dan keuangan telah tercapai 100% sesuai dokumen DPA.", score: 2, feedback: "Berpuas diri pada output administratif tanpa peduli pada kualitas dampak." },
+          { text: "Meminta panitia pelaksana menambahkan sesi foto dokumentasi yang lebih banyak sebagai bukti keberhasilan.", score: 1, feedback: "Dokumentasi visual tidak mengukur peningkatan kompetensi peserta." },
+          { text: "Menegur narasumber pelatihan karena dianggap kurang maksimal menyampaikan materi.", score: 2, feedback: "Menyalahkan pihak luar tanpa memiliki alat ukur evaluasi yang objektif." },
+          { text: "Menunggu arahan dari Inspektorat atau Bappeda mengenai format evaluasi dampak yang harus dipakai.", score: 3, feedback: "Pasif; di Level 3 Anda diharapkan berinisiatif menetapkan standar kualitas yang lebih tinggi." }
+        ],
+        rationale: "Orientasi pada Hasil Level 3 mendorong perbaikan metode kerja untuk meningkatkan kualitas keluaran (outcome), tidak sekadar menggugurkan kewajiban rutin.",
+        takeaway: "Jangan berhenti pada serapan 100%; bangun alat ukur untuk memastikan hasil kerja benar-benar berdampak."
+      },
+      {
+        id: 7,
+        cluster: "Manajerial",
+        sub: "Orientasi pada Hasil",
+        level: "Level 2",
+        type: "SJT",
+        question: "Anda diberi tugas menyusun rekapitulasi profil indikator kinerja dari 21 kecamatan dalam waktu tiga hari. Pada hari kedua, Anda menyadari beberapa data kecamatan masih menggunakan format tahun lalu. Tindakan Anda adalah:",
+        options: [
+          { text: "Segera menghubungi operator kecamatan terkait untuk mengonfirmasi angka terbarunya, membantu menyesuaikan ke format baru, dan menyelesaikan rekap tepat waktu.", score: 5, feedback: "Bagus! Proaktif memastikan akurasi data tanpa mengorbankan tenggat waktu." },
+          { text: "Langsung menyalin angka tahun lalu ke tabel baru agar pekerjaan cepat selesai sebelum hari ketiga.", score: 1, feedback: "Menghasilkan laporan yang tidak akurat dan menyesatkan pengambilan keputusan." },
+          { text: "Mengosongkan baris kecamatan yang formatnya salah dan memberi catatan bahwa data belum valid.", score: 3, feedback: "Cukup hati-hati, tetapi masih bisa diupayakan konfirmasi cepat sebelum tenggat waktu berakhir." },
+          { text: "Meminta perpanjangan waktu satu minggu kepada pimpinan karena kesalahan berasal dari kecamatan.", score: 2, feedback: "Mudah menyerah pada tenggat waktu sebelum melakukan upaya jemput bola." },
+          { text: "Mengembalikan seluruh berkas ke kecamatan melalui surat resmi dan menunggu mereka mengirim ulang.", score: 3, feedback: "Prosedural, tetapi berisiko melewati batas waktu 3 hari yang ditetapkan." }
+        ],
+        rationale: "Orientasi pada Hasil Level 2 menuntut ketelitian, tanggung jawab menyelesaikan tugas tepat waktu, dan upaya aktif mengatasi hambatan teknis.",
+        takeaway: "Jemput bola saat menemui kendala data agar akurasi dan ketepatan waktu sama-sama terjaga."
+      },
+      {
+        id: 8,
+        cluster: "Manajerial",
+        sub: "Pelayanan Publik",
+        level: "Level 3",
+        type: "SJT",
+        question: "Layanan konsultasi dan rujukan perlindungan anak di instansi Anda sering dikeluhkan warga karena pemohon harus mengisi formulir berulang-ulang di tiga meja berbeda. Langkah perbaikan yang paling tepat Anda usulkan adalah:",
+        options: [
+          { text: "Memetakan alur layanan bersama petugas terkait, menyatukan data ke dalam satu formulir terpadu (single-entry), dan menyusun standar waktu layanan yang jelas.", score: 5, feedback: "Sangat tepat! Memangkas birokrasi berulang melalui perbaikan alur kerja lintas meja." },
+          { text: "Menambah jumlah kursi tunggu dan menyediakan air minum gratis agar warga lebih nyaman saat mengantre.", score: 3, feedback: "Meningkatkan kenyamanan fisik, tetapi belum menyelesaikan akar masalah lamanya birokrasi." },
+          { text: "Menugaskan satu staf khusus untuk membantu menuliskan formulir bagi warga yang tampak kebingungan.", score: 3, feedback: "Solusi tambal sulam; beban kerja tetap tinggi karena formulirnya masih berulang." },
+          { text: "Menjelaskan kepada warga bahwa pengisian tiga formulir wajib dilakukan demi ketertiban arsip masing-masing bidang.", score: 2, feedback: "Berorientasi pada kenyamanan internal birokrasi, bukan kepuasan penerima layanan." },
+          { text: "Memasang papan pengumuman besar bertuliskan alur tiga meja tersebut di pintu masuk kantor.", score: 2, feedback: "Hanya memperjelas prosedur yang berbelit tanpa menyederhanakannya." }
+        ],
+        rationale: "Pelayanan Publik Level 3 menuntut kemampuan mengidentifikasi kebutuhan penerima layanan dan melakukan perbaikan sistem/alur pelayanan secara berkelanjutan.",
+        takeaway: "Pangkas proses yang berulang dengan integrasi data satu pintu agar layanan cepat dan manusiawi."
+      },
+      {
+        id: 9,
+        cluster: "Manajerial",
+        sub: "Pelayanan Publik",
+        level: "Level 2",
+        type: "SJT",
+        question: "Seorang warga datang dengan nada tinggi karena berkas pengajuannya ditolak loket depan akibat kurang satu lampiran, padahal ia sudah menempuh perjalanan jauh dari desa terpencil. Sebagai petugas yang kebetulan berada di area layanan, sikap Anda adalah:",
+        options: [
+          { text: "Menyapa dengan tenang, mendengarkan keluhannya dengan empati, memeriksa kelengkapan yang ada, dan mencarikan solusi alternatif agar ia tidak perlu bolak-balik jika dokumen bisa dikirim menyusul secara digital.", score: 5, feedback: "Luar biasa! Empatik, menenangkan situasi, dan memberi solusi praktis tanpa melanggar syarat." },
+          { text: "Meminta petugas keamanan menenangkan warga tersebut karena berteriak di ruang pelayanan publik.", score: 2, feedback: "Pendekatan represif justru memperkeruh emosi warga yang sedang kesulitan." },
+          { text: "Menjelaskan dengan tegas bahwa aturan kelengkapan berkas berlaku sama bagi semua warga tanpa terkecuali.", score: 3, feedback: "Benar secara aturan, namun kurang empati dan tidak memberikan solusi kemudahan akses." },
+          { text: "Langsung meloloskan berkasnya tanpa lampiran tersebut karena merasa kasihan dengan jarak rumahnya.", score: 1, feedback: "Melanggar prosedur verifikasi dan berpotensi menjadi temuan." },
+          { text: "Mengarahkan warga tersebut untuk langsung menemui Kepala Dinas guna meminta dispensasi.", score: 2, feedback: "Melempar masalah teknis layanan ke pimpinan tertinggi." }
+        ],
+        rationale: "Pelayanan Publik Level 2 mengutamakan sikap ramah, empatik, responsif terhadap keluhan, serta membantu pemohon memenuhi persyaratan sesuai ketentuan.",
+        takeaway: "Redakan emosi dengan empati, lalu bantu pemohon menemukan cara termudah memenuhi persyaratan sah."
+      },
+      {
+        id: 10,
+        cluster: "Manajerial",
+        sub: "Pengembangan Diri & Orang Lain",
+        level: "Level 3",
+        type: "SJT",
+        question: "Instansi Anda meluncurkan aplikasi perencanaan baru. Anda menguasai aplikasi tersebut dengan cepat, sementara dua rekan sejawat di bidang Anda tampak kesulitan dan cenderung menghindar menggunakannya. Tindakan Anda adalah:",
+        options: [
+          { text: "Mengajak mereka berdiskusi santai, membuatkan panduan langkah-demi-langkah praktis, dan meluangkan waktu mendampingi mereka mempraktikkan input data langsung.", score: 5, feedback: "Tepat! Berbagi pengetahuan secara aktif dan memberdayakan rekan agar mandiri." },
+          { text: "Menawarkan diri menginputkan seluruh data milik kedua rekan tersebut agar target bidang tetap aman.", score: 2, feedback: "Membuat rekan menjadi ketergantungan dan tidak pernah menguasai keterampilan baru." },
+          { text: "Menyarankan mereka membaca buku manual setebal 100 halaman yang dibagikan oleh tim IT.", score: 3, feedback: "Kurang efektif membantu rekan yang sedang mengalami hambatan psikologis maupun teknis." },
+          { text: "Membiarkan saja karena penguasaan teknologi adalah tanggung jawab pengembangan diri masing-masing ASN.", score: 1, feedback: "Individualistis dan mengabaikan tanggung jawab pengembangan tim di Level 3." },
+          { text: "Melaporkan ke kepala bidang bahwa kedua rekan tersebut tidak mau beradaptasi dengan aplikasi baru.", score: 2, feedback: "Melapor sebelum berupaya membantu dan membimbing rekan kerja." }
+        ],
+        rationale: "Pengembangan Diri dan Orang Lain Level 3 menuntut ASN aktif membagikan keahlian, menjadi mentor/coach bagi rekan kerja, dan mendorong pembelajaran tim.",
+        takeaway: "Jangan kerjakan tugas rekan; ajari dan dampingi sampai mereka mampu mengerjakannya sendiri."
+      },
+      {
+        id: 11,
+        cluster: "Manajerial",
+        sub: "Mengelola Perubahan",
+        level: "Level 3",
+        type: "SJT",
+        question: "Kebijakan efisiensi anggaran mengharuskan kegiatan rapat koordinasi luar kantor diubah menjadi pertemuan daring (hybrid), namun banyak panitia dan peserta mengeluh diskusi daring kurang efektif dan sering pasif. Langkah Anda sebagai koordinator kegiatan adalah:",
+        options: [
+          { text: "Mendesain ulang format rapat daring menjadi lebih singkat, membagi sesi diskusi kelompok kecil (breakout room), dan menyiapkan lembar kerja digital interaktif agar peserta aktif berkontribusi.", score: 5, feedback: "Inovatif dan adaptif! Mengubah metode kerja agar tetap efektif di tengah keterbatasan anggaran." },
+          { text: "Tetap mengusulkan rapat tatap muka di hotel dengan mengurangi jumlah peserta secara drastis.", score: 3, feedback: "Kurang sejalan dengan semangat transformasi cara kerja efisien dan inklusif." },
+          { text: "Menjalankan rapat daring secara formalitas saja selama 30 menit yang penting daftar hadir dan notulensi terpenuhi.", score: 1, feedback: "Menurunkan kualitas substansi kerja akibat resistensi terhadap perubahan." },
+          { text: "Menunda seluruh jadwal rapat koordinasi sampai kondisi anggaran kembali normal tahun depan.", score: 1, feedback: "Menghambat pencapaian target kinerja instansi." },
+          { text: "Mewajibkan seluruh peserta menyalakan kamera selama 4 jam penuh dengan ancaman pemotongan uang harian.", score: 2, feedback: "Memaksakan kepatuhan semu tanpa memperbaiki desain interaksi rapat." }
+        ],
+        rationale: "Mengelola Perubahan Level 3 mengukur kemampuan beradaptasi terhadap kebijakan baru dan memodifikasi cara kerja agar tim tetap produktif.",
+        takeaway: "Saat kebijakan berubah, sesuaikan desain metode kerja agar substansi hasil tetap tercapai."
+      },
+      {
+        id: 12,
+        cluster: "Manajerial",
+        sub: "Pengambilan Keputusan",
+        level: "Level 3",
+        type: "SJT",
+        question: "Dua hari menjelang penetapan dokumen rencana kerja, Anda menemukan adanya tumpang tindih sasaran antara dua program prioritas yang berpotensi menimbulkan pemborosan anggaran. Jika direvisi sekarang, tim harus lembur memverifikasi ulang rincian belanja. Keputusan Anda adalah:",
+        options: [
+          { text: "Segera memetakan irisan anggarannya, memanggil penanggung jawab kedua program untuk merasionalisasi rincian belanja, dan mengajukan draf revisi final beserta analisis efisiensinya kepada pimpinan.", score: 5, feedback: "Tepat! Mengambil keputusan berbasis data dan analisis risiko demi mencegah pemborosan anggaran." },
+          { text: "Membiarkan draf tersebut ditetapkan dulu agar tidak merepotkan tim, baru mengajukan pergeseran anggaran di pertengahan tahun.", score: 2, feedback: "Menunda penyelesaian masalah yang sudah terdeteksi sejak awal." },
+          { text: "Mencoret salah satu program secara sepihak tanpa berdiskusi dengan penanggung jawab program terkait.", score: 2, feedback: "Keputusan tergesa-gesa tanpa analisis dampak yang komprehensif." },
+          { text: "Menyerahkan temuan tersebut kepada pimpinan tanpa disertai alternatif solusi maupun perhitungan ulang.", score: 3, feedback: "Di Level 3, Anda harus menyodorkan opsi solusi yang matang, bukan sekadar membawa masalah mentah." },
+          { text: "Mengurangi pagu kedua program masing-masing 50% secara merata agar terlihat adil.", score: 1, feedback: "Pemotongan pukul rata tanpa basis analisis kinerja justru merusak kualitas program." }
+        ],
+        rationale: "Pengambilan Keputusan Level 3 menuntut analisis masalah secara mendalam, memperhitungkan risiko jangka menengah, dan merumuskan alternatif solusi berbasis data.",
+        takeaway: "Jangan biarkan kesalahan perencanaan lolos ke tahap penetapan; hitung dampaknya dan ajukan koreksi terukur."
+      },
+
+      // -------------------- SOSIAL KULTURAL (6 SOAL) --------------------
+      {
+        id: 13,
+        cluster: "Sosial Kultural",
+        sub: "Perekat Bangsa",
+        level: "Level 3",
+        type: "SJT",
+        question: "Dalam penyaluran bantuan sosial pemberdayaan ekonomi perempuan di suatu kecamatan, muncul isu di masyarakat bahwa daftar penerima lebih memprioritaskan kelompok dari desa asal salah satu pejabat daerah. Suasana mulai memanas menjelang penyaluran. Tindakan Anda sebagai koordinator lapangan adalah:",
+        options: [
+          { text: "Mengundang perwakilan warga, tokoh masyarakat, dan pemerintah desa untuk membuka secara transparan kriteria seleksi serta data verifikasi lapangan, lalu membuka kanal sanggah/verifikasi ulang yang objektif.", score: 5, feedback: "Sangat tepat! Meredam kecurigaan sosial melalui transparansi data objektif dan partisipasi publik." },
+          { text: "Meminta aparat kepolisian berjaga ketat di lokasi penyaluran agar warga tidak berani melakukan protes.", score: 2, feedback: "Pendekatan keamanan tanpa klarifikasi substansi justru memperkuat kecurigaan warga." },
+          { text: "Menunda penyaluran bantuan di kecamatan tersebut sampai isu mereda dengan sendirinya.", score: 2, feedback: "Menghindari konflik tanpa menyelesaikan akar kesalahpahaman informasi." },
+          { text: "Menyerahkan sepenuhnya klarifikasi isu tersebut kepada kepala desa setempat karena mereka yang paling kenal warganya.", score: 3, feedback: "Melempar tanggung jawab komunikasi publik instansi kepada pemerintah desa." },
+          { text: "Tetap menyalurkan bantuan sesuai jadwal tanpa menanggapi isu yang beredar agar tidak terkesan bersalah.", score: 1, feedback: "Mengabaikan sensitivitas sosial yang dapat memicu konflik horizontal." }
+        ],
+        rationale: "Perekat Bangsa Level 3 menuntut ASN proaktif mencegah dan mengelola potensi konflik sosial melalui dialog terbuka, keadilan, dan transparansi.",
+        takeaway: "Lawan isu keberpihakan dengan keterbukaan kriteria dan verifikasi data yang dapat dipertanggungjawabkan."
+      },
+      {
+        id: 14,
+        cluster: "Sosial Kultural",
+        sub: "Perekat Bangsa",
+        level: "Level 3",
+        type: "SJT",
+        question: "Anda memimpin tim lintas bidang yang anggotanya berasal dari berbagai latar belakang suku, agama, dan kebiasaan. Menjelang hari besar keagamaan salah satu kelompok, terjadi perdebatan mengenai jadwal piket layanan dan tenggat penyelesaian laporan yang membuat suasana kerja kaku. Sikap Anda adalah:",
+        options: [
+          { text: "Memfasilitasi musyawarah tim untuk menyusun jadwal kerja fleksibel yang menghormati waktu ibadah setiap anggota tanpa mengurangi target penyelesaian laporan bersama.", score: 5, feedback: "Optimal! Mengakomodasi keberagaman keyakinan secara adil sambil menjaga komitmen kinerja." },
+          { text: "Menetapkan jadwal piket secara acak menggunakan undian agar tidak ada yang merasa diistimewakan.", score: 3, feedback: "Terlihat adil secara matematis, namun kurang peka terhadap kebutuhan ibadah spesifik anggota tim." },
+          { text: "Meminta pegawai yang merayakan hari besar tetap masuk seperti biasa demi profesionalisme pelayanan.", score: 1, feedback: "Tidak menghargai hak beribadah dan merusak kohesi sosial di lingkungan kerja." },
+          { text: "Membebaskan seluruh anggota mengatur jadwalnya masing-masing tanpa perlu kesepakatan tertulis.", score: 2, feedback: "Berisiko menyebabkan kekosongan layanan dan keterlambatan laporan." },
+          { text: "Menyerahkan pengaturan jadwal kepada anggota tim yang paling senior.", score: 3, feedback: "Mengalihkan peran kepemimpinan tim dalam menjaga keharmonisan kerja." }
+        ],
+        rationale: "ASN Level 3 harus mampu menciptakan lingkungan kerja yang inklusif, menghargai perbedaan, dan mengelola keragaman menjadi kekuatan kolaborasi.",
+        takeaway: "Bangun kesepakatan kerja yang menghormati keberagaman tanpa mengorbankan target organisasi."
+      },
+      {
+        id: 15,
+        cluster: "Sosial Kultural",
+        sub: "Perekat Bangsa",
+        level: "Level 2",
+        type: "SJT",
+        question: "Saat jam istirahat di kantin kantor, beberapa rekan kerja melontarkan candaan yang menyinggung logat bicara dan kebiasaan daerah asal seorang pegawai baru. Pegawai baru tersebut tampak tersenyum canggung namun terlihat tidak nyaman. Sikap Anda adalah:",
+        options: [
+          { text: "Mengalihkan pembicaraan secara halus ke topik netral, mengajak pegawai baru tersebut berbaur, dan secara pribadi mengingatkan rekan lain agar lebih menjaga perasaan rekan baru.", score: 5, feedback: "Bijak dan berempati! Melindungi martabat rekan kerja tanpa mempermalukan siapa pun di depan umum." },
+          { text: "Ikut tertawa kecil agar suasana kantin tetap cair dan tidak dianggap terlalu sensitif.", score: 1, feedback: "Menormalisasi perilaku perundungan verbal berbasis suku/daerah." },
+          { text: "Memarahi rekan-rekan tersebut di depan umum karena tidak mencerminkan nilai ASN BerAKHLAK.", score: 3, feedback: "Niatnya membela, tetapi menegur keras di depan umum berpotensi memicu konflik terbuka." },
+          { text: "Diam saja dan segera meninggalkan kantin agar tidak ikut terlibat dalam obrolan tersebut.", score: 2, feedback: "Sikap pasif membiarkan lingkungan kerja menjadi tidak inklusif." },
+          { text: "Menyarankan pegawai baru tersebut agar cepat beradaptasi dan tidak mudah tersinggung dengan candaan kantor.", score: 2, feedback: "Menyalahkan korban ketidaknyamanan alih-alih memperbaiki perilaku lingkungan." }
+        ],
+        rationale: "Perekat Bangsa Level 2 menuntut kepekaan terhadap perbedaan budaya dan kesediaan menjaga hubungan harmonis antar-pegawai.",
+        takeaway: "Jadilah penyejuk yang melindungi rekan dari candaan bernuansa SARA dengan cara yang elegan."
+      },
+      {
+        id: 16,
+        cluster: "Sosial Kultural",
+        sub: "Perekat Bangsa",
+        level: "Level 3",
+        type: "SJT",
+        question: "Menjelang pemilihan kepala daerah, seorang tokoh masyarakat yang merupakan mitra strategis program pemberdayaan desa mengundang Anda hadir dalam acara syukuran keluarga yang ternyata disisipi atribut kampanye salah satu pasangan calon. Langkah paling tepat yang Anda lakukan adalah:",
+        options: [
+          { text: "Menjaga netralitas dengan tidak mengenakan maupun berfoto di dekat atribut kampanye, menyampaikan permohonan maaf secara sopan kepada tuan rumah, lalu segera berpamitan meninggalkan lokasi.", score: 5, feedback: "Sangat tepat! Menjaga netralitas ASN secara tegas namun tetap santun menjaga etika sosial." },
+          { text: "Tetap mengikuti acara hingga selesai demi menjaga hubungan baik dengan mitra program, asalkan tidak ikut berorasi.", score: 2, feedback: "Keberadaan ASN di tengah atribut kampanye tetap berisiko melanggar netralitas dan menjadi temuan Bawaslu." },
+          { text: "Langsung keluar dari acara sambil menegur tuan rumah dengan keras karena merasa dijebak dalam kegiatan politik.", score: 3, feedback: "Menjaga netralitas, tetapi cara komunikasi yang emosional dapat merusak relasi kelembagaan." },
+          { text: "Mengikuti acara dan ikut berfoto bersama tuan rumah dengan syarat foto tersebut tidak diunggah ke media sosial.", score: 1, feedback: "Pelanggaran netralitas ASN; dokumentasi foto sangat mudah tersebar di luar kendali." },
+          { text: "Menghubungi panitia pengawas pemilu dari lokasi acara untuk membubarkan acara syukuran tersebut.", score: 2, feedback: "Berlebihan untuk kapasitas tamu undangan; prioritas utama Anda adalah mengamankan posisi netralitas diri." }
+        ],
+        rationale: "Netralitas ASN adalah wujud nyata Perekat Bangsa—mampu menempatkan diri secara profesional di atas kepentingan golongan tanpa memicu gesekan sosial.",
+        takeaway: "Jaga netralitas secara mutlak saat mendeteksi nuansa politik praktis, namun tetap pamit dengan santun."
+      },
+      {
+        id: 17,
+        cluster: "Sosial Kultural",
+        sub: "Perekat Bangsa",
+        level: "Level 3",
+        type: "SJT",
+        question: "Program edukasi kesehatan reproduksi remaja dan pencegahan perkawinan anak mendapat penolakan dari sebagian orang tua di sebuah desa karena dianggap tabu dibicarakan secara terbuka. Pendekatan yang paling efektif Anda lakukan adalah:",
+        options: [
+          { text: "Menggandeng tokoh agama, tokoh adat, dan kader setempat terlebih dahulu untuk menyelaraskan bahasa penyampaian materi agar sesuai dengan nilai moral dan kearifan lokal tanpa mengurangi substansi kesehatan.", score: 5, feedback: "Strategis dan kultural! Melibatkan tokoh panutan lokal adalah kunci keberhasilan program sensitif." },
+          { text: "Tetap melaksanakan penyuluhan di sekolah tanpa perlu mengundang atau memberi tahu para orang tua siswa.", score: 2, feedback: "Berisiko memicu protes keras dari orang tua dan penolakan program di kemudian hari." },
+          { text: "Membatalkan program di desa tersebut dan mengalihkan anggarannya ke desa perkotaan yang lebih terbuka.", score: 2, feedback: "Menyerah pada tantangan sosial justru membuat wilayah yang paling membutuhkan tertinggal." },
+          { text: "Menyampaikan bahwa program ini merupakan instruksi undang-undang sehingga masyarakat wajib menerimanya.", score: 1, feedback: "Pendekatan koersif/memaksa tidak efektif mengubah pola pikir masyarakat." },
+          { text: "Membagikan brosur tercetak saja kepada remaja tanpa mengadakan sesi diskusi tatap muka.", score: 3, feedback: "Kurang efektif karena tidak ada ruang klarifikasi nilai dan pendampingan." }
+        ],
+        rationale: "Perekat Bangsa Level 3 menuntut kemampuan mengadaptasi pendekatan program agar selaras dengan nilai sosial budaya masyarakat setempat.",
+        takeaway: "Rangkul tokoh panutan lokal dan gunakan bahasa budaya setempat untuk menyampaikan program sensitif."
+      },
+      {
+        id: 18,
+        cluster: "Sosial Kultural",
+        sub: "Perekat Bangsa",
+        level: "Level 2",
+        type: "SJT",
+        question: "Dalam rapat koordinasi lintas instansi, terjadi silang pendapat yang cukup tajam antara dua peserta sehingga suasana menjadi tegang dan pembahasan agenda utama terhenti. Sebagai peserta rapat yang duduk di antara keduanya, tindakan Anda adalah:",
+        options: [
+          { text: "Mengusulkan jeda singkat atau merangkum poin kesamaan tujuan dari kedua pendapat tersebut agar diskusi kembali fokus pada solusi bersama.", score: 5, feedback: "Tepat! Berperan sebagai pendingin suasana dan mengembalikan fokus ke titik temu." },
+          { text: "Mendukung pendapat peserta yang berasal dari instansi yang lebih tinggi kedudukannya agar rapat cepat selesai.", score: 2, feedback: "Berpihak berdasarkan hierarki jabatan, bukan substansi solusi." },
+          { text: "Merekam perdebatan tersebut dengan ponsel sebagai dokumentasi pribadi jika terjadi keributan.", score: 1, feedback: "Tidak etis dan memperkeruh rasa saling percaya antar-instansi." },
+          { text: "Menunduk dan sibuk memeriksa ponsel sampai pimpinan rapat mengambil alih suasana.", score: 2, feedback: "Pasif dan tidak berkontribusi menjaga keharmonisan forum." },
+          { text: "Meminta kedua peserta keluar ruangan untuk menyelesaikan perdebatan mereka sendiri.", score: 3, feedback: "Kurang tepat karena Anda bukan pimpinan sidang dan dapat menyinggung kedua pihak." }
+        ],
+        rationale: "Level 2 Perekat Bangsa mengukur kemampuan menjaga suasana kondusif dan mencari titik persamaan di tengah perbedaan pendapat.",
+        takeaway: "Cari titik temu dan tujuan bersama untuk meredakan ketegangan dalam forum."
+      },
+
+      // -------------------- LITERASI DIGITAL (6 SOAL) --------------------
+      {
+        id: 19,
+        cluster: "Literasi Digital",
+        sub: "Keamanan Informasi & UU PDP",
+        level: "Umum",
+        type: "SJT",
+        question: "Anda menerima pesan WhatsApp dari nomor tidak dikenal yang mengaku sebagai admin sistem kepegawaian pusat. Pengirim mengirimkan tautan pemutakhiran data dan meminta Anda segera memasukkan NIP, kata sandi akun SSO ASN, serta kode OTP yang masuk ke SMS Anda. Tindakan Anda adalah:",
+        options: [
+          { text: "Mengabaikan tautan tersebut, tidak pernah membagikan kata sandi maupun OTP kepada siapa pun, memblokir nomor pengirim, serta melaporkan modus phishing tersebut ke tim IT/keamanan informasi instansi.", score: 5, feedback: "Sempurna! Memutus rantai serangan phishing sekaligus melindungi rekan kerja lain lewat pelaporan." },
+          { text: "Mengklik tautan tersebut terlebih dahulu untuk melihat apakah tampilan situsnya mirip dengan portal resmi BKN.", score: 2, feedback: "Berbahaya! Mengklik tautan phishing saja dapat mengekspos perangkat atau mengarahkan ke situs tiruan yang sangat mirip." },
+          { text: "Menghapus pesan tersebut tanpa perlu memberi tahu rekan kerja lain karena merasa itu urusan masing-masing.", score: 4, feedback: "Sudah aman untuk diri sendiri, tetapi melapor ke tim IT/grup kantor membantu mencegah rekan lain menjadi korban." },
+          { text: "Mengisi NIP dan kata sandi saja tanpa memberikan kode OTP agar akun tetap aman.", score: 1, feedback: "Sangat berbahaya! Membocorkan kata sandi utama membuka celah peretasan akun kepegawaian." },
+          { text: "Meneruskan pesan tersebut ke grup kantor sambil bertanya apakah ada rekan lain yang sudah mencobanya.", score: 2, feedback: "Meneruskan tautan berbahaya ke grup besar justru berisiko membuat rekan lain tidak sengaja mengkliknya." }
+        ],
+        rationale: "Prinsip dasar keamanan siber ASN: kode OTP dan kata sandi bersifat rahasia mutlak, dan setiap upaya rekayasa sosial (phishing) wajib dilaporkan ke pengelola IT.",
+        takeaway: "Jangan pernah klik tautan mencurigakan atau bagikan OTP/password; blokir dan laporkan ke admin IT."
+      },
+      {
+        id: 20,
+        cluster: "Literasi Digital",
+        sub: "Tata Kelola Data & Privasi",
+        level: "Umum",
+        type: "SJT",
+        question: "Tim Anda mengelola database sasaran intervensi gizi yang memuat nama lengkap, NIK, alamat rumah, dan kondisi kesehatan warga. Saat menyusun bahan paparan publik untuk acara sosialisasi terbuka, cara penyajian data yang paling tepat adalah:",
+        options: [
+          { text: "Menyajikan data dalam bentuk agregat statistik (persentase dan rekap per wilayah) serta melakukan anonimisasi/penyamaran identitas individu sesuai prinsip pelindungan data pribadi.", score: 5, feedback: "Tepat! Transparansi publik tetap terpenuhi tanpa melanggar privasi dan kerahasiaan data warga." },
+          { text: "Menampilkan tabel lengkap beserta NIK agar masyarakat percaya bahwa data dinas benar-benar akurat dan valid.", score: 1, feedback: "Pelanggaran berat UU Pelindungan Data Pribadi (UU PDP) dan berisiko penyalahgunaan NIK." },
+          { text: "Menyamarkan sebagian digit NIK saja tetapi tetap menampilkan nama lengkap, foto wajah, dan alamat detail warga.", score: 2, feedback: "Identitas dan kondisi kesehatan warga masih dapat dikenali secara langsung oleh publik." },
+          { text: "Menolak menyajikan data angka sama sekali dalam paparan publik dengan alasan seluruh data pemerintah bersifat rahasia.", score: 2, feedback: "Keliru; data statistik agregat justru wajib dibuka untuk akuntabilitas publik." },
+          { text: "Menampilkan data mentah hanya selama 5 detik di layar presentasi agar tidak sempat difoto oleh peserta.", score: 1, feedback: "Tidak menjamin keamanan informasi dan tetap melanggar etika privasi data." }
+        ],
+        rationale: "Berdasarkan UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi, data spesifik (NIK, kondisi kesehatan) tidak boleh dipublikasikan secara terbuka tanpa anonimisasi.",
+        takeaway: "Publikasikan data dalam bentuk statistik agregat; lindungi identitas dan data spesifik individu."
+      },
+      {
+        id: 21,
+        cluster: "Literasi Digital",
+        sub: "Etika & Verifikasi Informasi",
+        level: "Umum",
+        type: "SJT",
+        question: "Di grup WhatsApp paguyuban pegawai beredar tangkapan layar surat edaran mengenai kenaikan tunjangan kinerja yang sumbernya tidak jelas dan belum ada di portal resmi pemerintah. Beberapa rekan mulai memperdebatkannya. Sikap Anda adalah:",
+        options: [
+          { text: "Melakukan verifikasi silang ke kanal resmi instansi pembina, lalu menyampaikan klarifikasi secara santun di grup agar rekan-rekan tidak meneruskan informasi yang belum terkonfirmasi.", score: 5, feedback: "Tepat! Menerapkan prinsip saring sebelum sharing dan menjadi penyeimbang informasi di lingkungan kerja." },
+          { text: "Langsung meneruskan tangkapan layar tersebut ke grup keluarga agar mereka ikut senang mendengar kabar baik.", score: 1, feedback: "Menyebarkan informasi yang belum terverifikasi (disinformasi) mencoreng kredibilitas ASN." },
+          { text: "Ikut berkomentar mengkritik kebijakan pemerintah berdasarkan isi tangkapan layar tersebut.", score: 1, feedback: "Reaktif terhadap informasi mentah dan berpotensi melanggar etika bermedia sosial ASN." },
+          { text: "Menyimpan gambar tersebut dan menunggu beberapa hari sampai muncul berita di televisi.", score: 3, feedback: "Cukup hati-hati tidak menyebarkan, namun belum membantu meluruskan kebingungan rekan di grup." },
+          { text: "Menghapus pesan tersebut dari ponsel sendiri dan keluar dari grup agar tidak terganggu.", score: 2, feedback: "Menghindari masalah tanpa memberikan literasi digital yang membangun." }
+        ],
+        rationale: "Literasi digital ASN menuntut kemampuan mengevaluasi kredibilitas sumber informasi digital dan mencegah penyebaran hoaks di ruang publik maupun internal.",
+        takeaway: "Cek kanal resmi sebelum percaya atau meneruskan informasi digital apa pun."
+      },
+      {
+        id: 22,
+        cluster: "Literasi Digital",
+        sub: "Kolaborasi & Cloud Computing",
+        level: "Umum",
+        type: "SJT",
+        question: "Beberapa bidang harus menyusun satu dokumen laporan kinerja secara bersamaan dalam waktu singkat. Selama ini, file Word dikirim bolak-balik lewat WhatsApp sehingga sering terjadi versi tertimpa dan bagian yang hilang. Solusi digital paling efektif yang Anda terapkan adalah:",
+        options: [
+          { text: "Membuat satu dokumen kolaboratif berbasis cloud (seperti Google Docs/Office 365) dengan pengaturan hak akses edit terbatas per akun tim dan riwayat versi (version history) aktif.", score: 5, feedback: "Optimal! Menghilangkan duplikasi file, memudahkan kolaborasi real-time, dan menjaga jejak audit perubahan." },
+          { text: "Menunjuk satu orang sebagai juru ketik tunggal sementara semua bidang mengirim ketikannya lewat pesan WhatsApp.", score: 3, feedback: "Mencegah file tertimpa, tetapi menciptakan bottleneck (penumpukan kerja) pada satu orang." },
+          { text: "Mewajibkan penamaan file dengan kode tanggal dan jam setiap kali dikirim ulang ke grup WhatsApp.", score: 2, feedback: "Masih rawan kesalahan manusia jika dua orang mengedit pada jam yang bersamaan." },
+          { text: "Membagikan tautan dokumen cloud dengan pengaturan 'Siapa saja yang memiliki link dapat mengedit' tanpa login.", score: 2, feedback: "Berisiko kebocoran dan perubahan tidak terkendali karena tidak menggunakan kontrol akses berbasis akun." },
+          { text: "Mencetak draf dokumen lalu meminta setiap bidang mencoret perbaikan dengan pulpen merah secara bergantian.", score: 1, feedback: "Mundur ke cara manual yang lambat dan tidak efisien." }
+        ],
+        rationale: "Pemanfaatan platform kolaborasi awan dengan manajemen hak akses yang tepat meningkatkan efisiensi kerja sekaligus menjaga integritas versi dokumen.",
+        takeaway: "Gunakan satu sumber dokumen kolaboratif berbasis akun (single source of truth) daripada mengirim file berulang."
+      },
+      {
+        id: 23,
+        cluster: "Literasi Digital",
+        sub: "Pemanfaatan Kecerdasan Buatan (AI)",
+        level: "Umum",
+        type: "SJT",
+        question: "Anda menggunakan bantuan asisten AI generatif untuk membantu menyusun kerangka awal naskah akademik atau kajian kebijakan daerah. Agar penggunaannya profesional dan akuntabel, prinsip wajib yang harus Anda terapkan adalah:",
+        options: [
+          { text: "Tidak memasukkan data rahasia/pribadi ke dalam prompt AI, serta melakukan verifikasi fakta, dasar hukum, dan penyuntingan menyeluruh sebelum naskah digunakan secara resmi.", score: 5, feedback: "Sangat tepat! Memanfaatkan AI sebagai akselerator produktivitas dengan tetap memegang kendali privasi dan validasi substansi." },
+          { text: "Menyalin langsung seluruh hasil keluaran AI ke dalam dokumen resmi karena teknologi AI memiliki database yang pasti benar.", score: 1, feedback: "Berbahaya! AI dapat menghasilkan halusinasi regulasi atau data yang keliru." },
+          { text: "Mengunggah seluruh dokumen rincian anggaran dan data pegawai ke AI agar analisisnya lebih lengkap.", score: 1, feedback: "Membocorkan data internal instansi ke server pihak ketiga tanpa perlindungan privasi." },
+          { text: "Melarang total penggunaan AI di lingkungan kantor karena dianggap membuat ASN malas berpikir.", score: 2, feedback: "Anti-inovasi; AI justru meningkatkan efisiensi jika digunakan dengan tata kelola yang benar." },
+          { text: "Menggunakan hasil AI apa adanya asalkan mencantumkan catatan kaki bahwa naskah dibuat oleh AI.", score: 2, feedback: "Tanggung jawab akuntabilitas naskah dinas tetap melekat pada ASN, bukan pada perangkat lunak." }
+        ],
+        rationale: "Pemanfaatan teknologi baru (emerging skills) menuntut keseimbangan antara kecepatan inovasi, perlindungan kerahasiaan data, dan validasi manusia (human-in-the-loop).",
+        takeaway: "AI adalah asisten draf; keamanan data input dan akurasi regulasi output tetap tanggung jawab penuh ASN."
+      },
+      {
+        id: 24,
+        cluster: "Literasi Digital",
+        sub: "Keamanan Perangkat & Akun",
+        level: "Umum",
+        type: "SJT",
+        question: "Anda harus mengakses aplikasi perencanaan/keuangan instansi menggunakan komputer bersama di ruang rapat karena laptop pribadi tertinggal. Setelah selesai menginput data, langkah keamanan wajib sebelum meninggalkan komputer tersebut adalah:",
+        options: [
+          { text: "Melakukan logout dari seluruh akun aplikasi, menghapus riwayat/cache peramban (atau menggunakan mode Incognito sejak awal), serta memastikan tidak ada file unduhan tertinggal di folder komputer.", score: 5, feedback: "Lengkap dan aman! Menutup seluruh celah akses akun maupun kebocoran file lokal di perangkat bersama." },
+          { text: "Langsung menutup jendela browser (klik tanda silang X) karena otomatis sesi login akan terputus.", score: 2, feedback: "Keliru! Menutup tab/browser sering kali tidak menghapus cookie sesi login sehingga orang berikutnya bisa langsung masuk." },
+          { text: "Mematikan layar monitor komputer tanpa melakukan logout agar terlihat seperti komputer sedang mati.", score: 1, feedback: "Sangat berisiko; siapa pun yang menyalakan monitor langsung berada di dalam akun Anda." },
+          { text: "Menyimpan kata sandi di browser komputer tersebut agar jika suatu saat meminjam lagi tidak perlu mengetik ulang.", score: 1, feedback: "Pelanggaran keamanan fatal pada perangkat publik/bersama." },
+          { text: "Menghapus folder file unduhan saja tanpa keluar dari akun aplikasi web.", score: 2, feedback: "Akun web masih aktif dan rentan disalahgunakan pengguna berikutnya." }
+        ],
+        rationale: "Kebersihan siber (cyber hygiene) pada perangkat bersama mewajibkan pemutusan sesi aktif (logout) dan pembersihan jejak file lokal.",
+        takeaway: "Di komputer bersama, selalu gunakan mode privat, logout tuntas, dan hapus file unduhan sebelum berdiri."
+      },
+
+      // -------------------- POTENSI: LOGIKA, ANALITIS & NUMERIK (8 SOAL) --------------------
+      {
+        id: 25,
+        cluster: "Potensi",
+        sub: "Penalaran Logis (Silogisme)",
+        level: "Umum",
+        type: "POTENSI",
+        question: "Premis 1: Semua dokumen perencanaan yang disetujui APIP telah dilengkapi Kerangka Acuan Kerja (KAK).\nPremis 2: Sebagian dokumen perencanaan Bidang Pemberdayaan belum dilengkapi KAK.\n\nKesimpulan yang paling sah adalah:",
+        options: [
+          { text: "Sebagian dokumen perencanaan Bidang Pemberdayaan belum disetujui APIP.", score: 5, feedback: "Tepat! Karena syarat wajib disetujui APIP adalah memiliki KAK, maka yang belum punya KAK pasti belum disetujui APIP." },
+          { text: "Semua dokumen perencanaan Bidang Pemberdayaan ditolak oleh APIP.", score: 0, feedback: "Jebakan kata 'Semua'! Premis 2 hanya menyebut 'Sebagian', bukan seluruh dokumen." },
+          { text: "Sebagian dokumen yang dilengkapi KAK pasti berasal dari Bidang Pemberdayaan.", score: 0, feedback: "Tidak ada premis yang menyatakan asal bidang dari dokumen yang sudah memiliki KAK." },
+          { text: "Semua dokumen perencanaan yang belum disetujui APIP berasal dari Bidang Pemberdayaan.", score: 0, feedback: "Kesimpulan terlalu luas; bidang lain juga bisa saja belum memiliki KAK." },
+          { text: "Tidak dapat ditarik kesimpulan dari kedua pernyataan tersebut.", score: 0, feedback: "Dapat disimpulkan secara sah menggunakan hukum kontraposisi (Jika tidak punya KAK -> belum disetujui APIP)." }
+        ],
+        rationale: "Hukum Kontraposisi: 'Jika P maka Q' ekuivalen dengan 'Jika bukan Q maka bukan P'. Karena sebagian dokumen belum punya KAK (bukan Q), maka sebagian dokumen tersebut belum disetujui APIP (bukan P).",
+        takeaway: "Perhatikan kata 'Sebagian' vs 'Semua', dan gunakan logika kebalikan (Jika tidak ada syarat -> tidak lolos)."
+      },
+      {
+        id: 26,
+        cluster: "Potensi",
+        sub: "Penalaran Logis (Silogisme)",
+        level: "Umum",
+        type: "POTENSI",
+        question: "Premis 1: Jika serapan anggaran triwulan III mencapai minimal 75%, maka unit kerja memperoleh predikat kinerja hijau.\nPremis 2: Unit kerja X tidak memperoleh predikat kinerja hijau pada triwulan III.\n\nKesimpulan yang pasti benar adalah:",
+        options: [
+          { text: "Serapan anggaran triwulan III unit kerja X kurang dari 75%.", score: 5, feedback: "Benar! Menggunakan modus tollens: akibat tidak terjadi, berarti syarat minimal 75% tidak terpenuhi." },
+          { text: "Serapan anggaran triwulan III unit kerja X tepat sebesar 75%.", score: 0, feedback: "Jika tepat 75%, syarat 'minimal 75%' terpenuhi dan seharusnya predikatnya hijau." },
+          { text: "Unit kerja X tidak melaksanakan kegiatan apa pun selama triwulan III.", score: 0, feedback: "Kurang dari 75% tidak berarti 0% (tidak ada kegiatan)." },
+          { text: "Semua unit kerja selain unit kerja X memperoleh predikat hijau.", score: 0, feedback: "Premis tidak membahas kondisi unit kerja lainnya." },
+          { text: "Tidak dapat ditarik kesimpulan mengenai serapan anggaran unit kerja X.", score: 0, feedback: "Dapat disimpulkan secara pasti menggunakan Modus Tollens." }
+        ],
+        rationale: "Modus Tollens: Jika P -> Q, dan fakta menunjukkan ~Q (tidak hijau), maka kesimpulan mutlak adalah ~P (serapan tidak mencapai minimal 75%, alias < 75%).",
+        takeaway: "Jika hasil akhir tidak tercapai (~Q), maka syarat utamanya pasti tidak terpenuhi (~P)."
+      },
+      {
+        id: 27,
+        cluster: "Potensi",
+        sub: "Penalaran Analitis (Urutan)",
+        level: "Umum",
+        type: "POTENSI",
+        question: "Lima kecamatan (P, Q, R, S, T) dijadwalkan mengikuti desk evaluasi RKA secara bergantian dari sesi ke-1 hingga ke-5 dengan ketentuan:\n1. Kecamatan Q dievaluasi tepat setelah Kecamatan T.\n2. Kecamatan R dievaluasi sebelum Kecamatan P, namun setelah Kecamatan S.\n3. Kecamatan P bukan peserta sesi terakhir.\n\nKecamatan manakah yang mendapat jadwal sesi ke-4?",
+        options: [
+          { text: "Kecamatan T", score: 5, feedback: "Tepat! Urutan lengkapnya adalah 1:S, 2:R, 3:P, 4:T, 5:Q. Jadi sesi ke-4 adalah T." },
+          { text: "Kecamatan Q", score: 0, feedback: "Q berada tepat setelah T, sehingga Q menempati sesi terakhir (sesi ke-5)." },
+          { text: "Kecamatan P", score: 0, feedback: "P berada di sesi ke-3 karena setelah S dan R, namun bukan yang terakhir." },
+          { text: "Kecamatan R", score: 0, feedback: "R berada di antara S dan P, sehingga menempati sesi ke-2." },
+          { text: "Kecamatan S", score: 0, feedback: "S berada paling awal di urutan S-R-P, sehingga menempati sesi ke-1." }
+        ],
+        rationale: "Analisis cepat dari posisi akhir: Urutan S - R - P membuat S dan R tidak mungkin di sesi 5. Syarat 3 menyebut P bukan sesi 5. Syarat 1 (T lalu Q) membuat T tidak di sesi 5. Maka sesi 5 mutlak Q, sesi 4 mutlak T, dan sesi 1-2-3 adalah S-R-P.",
+        takeaway: "Pada soal urutan, selalu kunci posisi ujung (pertama atau terakhir) lebih dulu lewat eliminasi syarat."
+      },
+      {
+        id: 28,
+        cluster: "Potensi",
+        sub: "Penalaran Analitis (Kombinasi)",
+        level: "Umum",
+        type: "POTENSI",
+        question: "Dari 4 orang perencana (Andi, Budi, Citra, Dewi), akan dipilih 2 orang untuk mendampingi kepala dinas rapat di provinsi dengan syarat:\n1. Jika Andi dipilih, maka Budi tidak boleh dipilih.\n2. Citra hanya bersedia berangkat jika Dewi juga dipilih.\n\nPasangan manakah yang memenuhi semua syarat tersebut?",
+        options: [
+          { text: "Andi dan Dewi", score: 5, feedback: "Benar! Andi tanpa Budi (syarat 1 aman), dan Dewi berangkat tanpa terikat keharusan membawa Citra (syarat 2 aman)." },
+          { text: "Andi dan Citra", score: 0, feedback: "Melanggar syarat 2: Citra hanya mau berangkat jika ada Dewi." },
+          { text: "Andi dan Budi", score: 0, feedback: "Melanggar syarat 1: Andi dan Budi tidak boleh dipilih bersamaan." },
+          { text: "Budi dan Citra", score: 0, feedback: "Melanggar syarat 2: Citra tidak bisa berangkat tanpa Dewi." },
+          { text: "Tidak ada pasangan yang memenuhi syarat", score: 0, feedback: "Pasangan (Andi, Dewi) maupun (Budi, Dewi) maupun (Citra, Dewi) memenuhi syarat." }
+        ],
+        rationale: "Perhatikan arah syarat 2: 'Citra -> Dewi' (jika Citra ikut, wajib ada Dewi), tetapi sebaliknya jika Dewi ikut, Citra tidak wajib ikut. Maka pasangan Andi dan Dewi sah.",
+        takeaway: "Bedakan syarat satu arah ('A hanya mau jika ada B') dengan syarat timbal balik."
+      },
+      {
+        id: 29,
+        cluster: "Potensi",
+        sub: "Deret Angka",
+        level: "Umum",
+        type: "POTENSI",
+        question: "Tentukan angka berikutnya dari pola deret berikut:\n3, 5, 9, 15, 23, 33, ...",
+        options: [
+          { text: "45", score: 5, feedback: "Tepat! Selisihnya merupakan bilangan genap berurutan: +2, +4, +6, +8, +10, maka berikutnya +12 (33 + 12 = 45)." },
+          { text: "43", score: 0, feedback: "43 hanya menambah +10 (mengulang selisih sebelumnya), padahal selisihnya naik 2 setiap langkah." },
+          { text: "44", score: 0, feedback: "Periksa kembali penjumlahan selisih genapnya: 33 + 12 = 45." },
+          { text: "47", score: 0, feedback: "Terlalu besar (+14); setelah +10 adalah +12." },
+          { text: "41", score: 0, feedback: "Selisihnya terus membesar, bukan mengecil." }
+        ],
+        rationale: "Pola selisih bertingkat: 3 (+2) -> 5 (+4) -> 9 (+6) -> 15 (+8) -> 23 (+10) -> 33 (+12) -> 45.",
+        takeaway: "Jika deret naik secara wajar, langsung cek selisih antar-angka berdekatan."
+      },
+      {
+        id: 30,
+        cluster: "Potensi",
+        sub: "Deret Angka (Larik Ganda)",
+        level: "Umum",
+        type: "POTENSI",
+        question: "Tentukan angka berikutnya dari pola deret berikut:\n10, 40, 13, 36, 16, 32, 19, ...",
+        options: [
+          { text: "28", score: 5, feedback: "Tepat! Ini deret selang-seling: pola ganjil naik +3 (10, 13, 16, 19), pola genap turun -4 (40, 36, 32, 28)." },
+          { text: "22", score: 0, feedback: "22 adalah kelanjutan deret ganjil (19 + 3), padahal posisi yang ditanya adalah urutan genap." },
+          { text: "29", score: 0, feedback: "Deret genap berkurang 4 setiap langkah (32 - 4 = 28), bukan berkurang 3." },
+          { text: "30", score: 0, feedback: "Kurang tepat; cek selisih 40 ke 36 (-4) dan 36 ke 32 (-4)." },
+          { text: "26", score: 0, feedback: "Terlalu jauh (-6); polanya konsisten -4." }
+        ],
+        rationale: "Ciri deret naik-turun bergantian adalah pola dua larik (lompat 1 angka): Larik I (10, 13, 16, 19) dan Larik II (40, 36, 32, 28).",
+        takeaway: "Jika angka dalam deret naik-turun bergantian, langsung pisahkan menjadi dua pola lompat satu."
+      },
+      {
+        id: 31,
+        cluster: "Potensi",
+        sub: "Numerik (Persentase Anggaran)",
+        level: "Umum",
+        type: "POTENSI",
+        question: "Sebuah sub-kegiatan memiliki total pagu Rp80.000.000. Pada bulan pertama terealisasi Rp24.000.000, dan pada bulan kedua terealisasi 45% dari total pagu. Berapa rupiah SISA pagu anggaran yang belum terealisasi?",
+        options: [
+          { text: "Rp20.000.000", score: 5, feedback: "Tepat! Bulan I = 30% (24 jt), Bulan II = 45% (36 jt). Total terpakai = 75% (60 jt), sehingga sisa = 25% = Rp20.000.000." },
+          { text: "Rp36.000.000", score: 0, feedback: "Jebakan! Rp36.000.000 adalah nilai realisasi bulan kedua saja (45% x 80 jt), bukan sisa pagu." },
+          { text: "Rp60.000.000", score: 0, feedback: "Jebakan! Rp60.000.000 adalah total anggaran yang sudah terpakai, sedangkan yang ditanya adalah SISA pagu." },
+          { text: "Rp24.000.000", score: 0, feedback: "Rp24.000.000 adalah realisasi bulan pertama." },
+          { text: "Rp16.000.000", score: 0, feedback: "Rp16.000.000 setara 20%, padahal sisa pagu adalah 100% - (30% + 45%) = 25%." }
+        ],
+        rationale: "Ubah ke persen agar cepat: 24 jt / 80 jt = 30%. Total terpakai = 30% + 45% = 75%. Sisa = 25% x 80 jt = Rp20.000.000.",
+        takeaway: "Selalu garis bawahi kata kunci akhir di soal numerik: apakah yang ditanya TERPAKAI atau SISA."
+      },
+      {
+        id: 32,
+        cluster: "Potensi",
+        sub: "Numerik (Perbandingan Kerja)",
+        level: "Umum",
+        type: "POTENSI",
+        question: "Sebanyak 6 orang verifikator mampu memeriksa 180 berkas dalam waktu 3 jam. Jika 2 orang verifikator ditugaskan ke lapangan sehingga tersisa 4 orang, berapa jam waktu yang dibutuhkan untuk memeriksa 240 berkas?",
+        options: [
+          { text: "6 jam", score: 5, feedback: "Tepat! Kecepatan 1 orang = 180 / (6 x 3) = 10 berkas/jam. Maka 4 orang = 40 berkas/jam. Untuk 240 berkas butuh 240 / 40 = 6 jam." },
+          { text: "4 jam", score: 0, feedback: "4 jam hanya menyelesaikan 4 x 40 = 160 berkas, belum mencapai 240 berkas." },
+          { text: "4,5 jam", score: 0, feedback: "Keliru menghitung perbandingan terbalik jumlah orang dengan kenaikan jumlah berkas." },
+          { text: "5 jam", score: 0, feedback: "5 jam hanya menyelesaikan 5 x 40 = 200 berkas." },
+          { text: "8 jam", score: 0, feedback: "Terlalu lama; kapasitas 4 orang adalah 40 berkas per jam (240 / 40 = 6 jam)." }
+        ],
+        rationale: "Gunakan rumus kapasitas satuan: Kapasitas 1 orang/jam = Total Berkas / (Orang x Jam) = 180 / 18 = 10 berkas/jam. Waktu baru = 240 / (4 x 10) = 6 jam.",
+        takeaway: "Cari kecepatan kerja 1 orang per jam terlebih dahulu, soal perbandingan kerja jenis apa pun pasti tembus."
+      }
+    ];
+
+    // =========================================================================
+    // 2. APPLICATION STATE
+    // =========================================================================
+    let activeBank = [...DEFAULT_QUESTION_BANK];
+    let examQuestions = [];
+    let currentIndex = 0;
+    let userAnswers = [];     // stores index of chosen option in examQuestions[i].shuffledOptions (or null)
+    let doubtFlags = [];      // boolean array
+    let questionTimes = [];   // seconds spent on each question
+    let timerInterval = null;
+    let remainingSeconds = 0;
+    let radarChartInstance = null;
+    let currentReviewFilter = "NEEDS_REVIEW";
+    let currentClusterFilter = "ALL";
+
+    // =========================================================================
+    // 3. FISHER-YATES SHUFFLE & CSV PARSER
+    // =========================================================================
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function parseCSVLine(line) {
+      const result = [];
+      let current = "";
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const char = line[i];
+        if (char === '"') {
+          if (inQuotes && line[i + 1] === '"') {
+            current += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (char === ',' && !inQuotes) {
+          result.push(current.trim());
+          current = "";
+        } else {
+          current += char;
+        }
+      }
+      result.push(current.trim());
+      return result;
+    }
+
+    async function loadExternalCSV() {
+      const url = document.getElementById("csv-url-input").value.trim();
+      if (!url) {
+        alert("Masukkan tautan CSV Google Sheets terlebih dahulu.");
+        return;
+      }
+      try {
+        const res = await fetch(url);
+        const text = await res.text();
+        const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
+        if (lines.length < 2) throw new Error("Baris data CSV kosong.");
+
+        const imported = [];
+        for (let i = 1; i < lines.length; i++) {
+          const cols = parseCSVLine(lines[i]);
+          if (cols.length < 22) continue;
+          imported.push({
+            id: 1000 + i,
+            cluster: cols[0] || "Manajerial",
+            sub: cols[1] || "Umum",
+            level: cols[2] || "Level 3",
+            type: (cols[3] || "SJT").toUpperCase(),
+            question: cols[4],
+            options: [
+              { text: cols[5], score: Number(cols[6]) || 0, feedback: cols[7] || "" },
+              { text: cols[8], score: Number(cols[9]) || 0, feedback: cols[10] || "" },
+              { text: cols[11], score: Number(cols[12]) || 0, feedback: cols[13] || "" },
+              { text: cols[14], score: Number(cols[15]) || 0, feedback: cols[16] || "" },
+              { text: cols[17], score: Number(cols[18]) || 0, feedback: cols[19] || "" }
+            ],
+            rationale: cols[20] || "",
+            takeaway: cols[21] || ""
+          });
+        }
+        if (imported.length === 0) throw new Error("Format kolom tidak sesuai.");
+        activeBank = [...DEFAULT_QUESTION_BANK, ...imported];
+        document.getElementById("bank-count-badge").textContent = `${activeBank.length} Soal`;
+        document.getElementById("bank-source-badge").textContent = `Bawaan + ${imported.length} Soal CSV`;
+        alert(`Berhasil memuat ${imported.length} soal tambahan! Total bank soal aktif: ${activeBank.length} soal.`);
+      } catch (err) {
+        alert("Gagal memuat CSV: " + err.message);
+      }
+    }
+
+    // =========================================================================
+    // 4. EXAM INITIALIZATION & SESSION BUILDER
+    // =========================================================================
+    function buildQuestionSet(levelFilter, mode) {
+      let pool = [...activeBank];
+
+      // Filter by level for SJT questions (Potensi & Litdig remain included as 'Umum')
+      if (levelFilter !== "ALL") {
+        pool = pool.filter(q => q.level === levelFilter || q.level === "Umum");
+      }
+
+      const byCluster = (c) => shuffleArray(pool.filter(q => q.cluster === c));
+      let selected = [];
+      let durationMinutes = 30;
+
+      if (mode === "FULL") {
+        selected = [
+          ...byCluster("Manajerial").slice(0, 9),
+          ...byCluster("Sosial Kultural").slice(0, 5),
+          ...byCluster("Literasi Digital").slice(0, 5),
+          ...byCluster("Potensi").slice(0, 6)
+        ];
+        durationMinutes = 30;
+      } else if (mode === "SPRINT") {
+        selected = [
+          ...byCluster("Manajerial").slice(0, 4),
+          ...byCluster("Sosial Kultural").slice(0, 2),
+          ...byCluster("Literasi Digital").slice(0, 3),
+          ...byCluster("Potensi").slice(0, 3)
+        ];
+        durationMinutes = 15;
+      } else if (mode === "MANAJERIAL") {
+        selected = [
+          ...byCluster("Manajerial"),
+          ...byCluster("Sosial Kultural")
+        ].slice(0, 15);
+        durationMinutes = 18;
+      } else if (mode === "POTENSI") {
+        selected = byCluster("Potensi").slice(0, 8);
+        durationMinutes = 10;
+      } else if (mode === "LITDIG") {
+        selected = byCluster("Literasi Digital").slice(0, 6);
+        durationMinutes = 8;
+      }
+
+      // Fallback if filtered pool is smaller than requested
+      if (selected.length === 0) {
+        selected = shuffleArray(activeBank).slice(0, 15);
+      }
+
+      // Double Randomization: shuffle question order AND shuffle options inside each question
+      const finalized = shuffleArray(selected).map(q => ({
+        ...q,
+        shuffledOptions: shuffleArray(q.options)
+      }));
+
+      return { questions: finalized, durationMinutes };
+    }
+
+    function startExam() {
+      const name = document.getElementById("input-name").value.trim() || "Peserta Simulasi ASN";
+      const level = document.getElementById("input-level").value;
+      const mode = document.getElementById("input-mode").value;
+
+      const session = buildQuestionSet(level, mode);
+      examQuestions = session.questions;
+      currentIndex = 0;
+      userAnswers = new Array(examQuestions.length).fill(null);
+      doubtFlags = new Array(examQuestions.length).fill(false);
+      questionTimes = new Array(examQuestions.length).fill(0);
+      remainingSeconds = session.durationMinutes * 60;
+
+      // Update Header
+      document.getElementById("topbar-participant").textContent = name;
+      document.getElementById("topbar-level").textContent = level === "ALL" ? "Campuran Level 2 & 3" : level;
+      document.getElementById("exam-topbar-controls").classList.remove("hidden");
+
+      // Switch Views
+      document.getElementById("view-lobby").classList.add("hidden");
+      document.getElementById("view-result").classList.add("hidden");
+      document.getElementById("view-exam").classList.remove("hidden");
+
+      renderNavGrid();
+      renderQuestion(0);
+      startTimer();
+    }
+
+    function startTimer() {
+      if (timerInterval) clearInterval(timerInterval);
+      updateTimerDisplay();
+      timerInterval = setInterval(() => {
+        remainingSeconds--;
+        questionTimes[currentIndex] = (questionTimes[currentIndex] || 0) + 1;
+        updateTimerDisplay();
+
+        if (remainingSeconds <= 0) {
+          clearInterval(timerInterval);
+          alert("Waktu ujian telah habis! Sistem akan menampilkan hasil analisa Anda.");
+          finishExam();
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const mins = Math.floor(Math.max(0, remainingSeconds) / 60);
+      const secs = Math.max(0, remainingSeconds) % 60;
+      const el = document.getElementById("timer-display");
+      el.textContent = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+
+      if (remainingSeconds <= 180) {
+        el.classList.remove("text-emerald-300");
+        el.classList.add("text-rose-400", "timer-warning");
+      } else {
+        el.classList.add("text-emerald-300");
+        el.classList.remove("text-rose-400", "timer-warning");
+      }
+    }
+
+    // =========================================================================
+    // 5. EXAM NAVIGATION & INTERACTION
+    // =========================================================================
+    function renderQuestion(index) {
+      currentIndex = index;
+      const q = examQuestions[index];
+      const letters = ["A", "B", "C", "D", "E"];
+
+      document.getElementById("q-number-badge").textContent = `Soal ${index + 1} / ${examQuestions.length}`;
+      document.getElementById("q-cluster-badge").textContent = q.cluster;
+      document.getElementById("q-sub-badge").textContent = q.sub;
+      document.getElementById("q-level-badge").textContent = q.level;
+      document.getElementById("q-text").textContent = q.question;
+
+      // Render Options
+      const container = document.getElementById("options-container");
+      container.innerHTML = "";
+
+      q.shuffledOptions.forEach((opt, optIdx) => {
+        const isSelected = userAnswers[index] === optIdx;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.onclick = () => selectOption(optIdx);
+        btn.className = `w-full text-left p-4 rounded-xl border transition flex items-start gap-3.5 ${
+          isSelected
+            ? "border-blue-600 bg-blue-50/90 ring-2 ring-blue-600/20"
+            : "border-slate-200 bg-white hover:border-blue-300 hover:bg-slate-50"
+        }`;
+
+        btn.innerHTML = `
+          <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-extrabold shrink-0 mt-0.5 ${
+            isSelected ? "bg-blue-700 text-white" : "bg-slate-100 text-slate-700"
+          }">
+            ${letters[optIdx]}
+          </span>
+          <span class="text-sm sm:text-[15px] leading-relaxed ${isSelected ? "font-semibold text-blue-950" : "text-slate-700"}">
+            ${opt.text}
+          </span>
+        `;
+        container.appendChild(btn);
+      });
+
+      // Update Prev/Next/Doubt buttons
+      document.getElementById("btn-prev").disabled = index === 0;
+      document.getElementById("btn-next").textContent =
+        index === examQuestions.length - 1 ? "Simpan Jawaban" : "Simpan & Lanjut →";
+      document.getElementById("btn-doubt-text").textContent =
+        doubtFlags[index] ? "Hapus Tanda Ragu" : "Tandai Ragu-Ragu";
+
+      renderNavGrid();
+    }
+
+    function selectOption(optIdx) {
+      userAnswers[currentIndex] = optIdx;
+      renderQuestion(currentIndex);
+    }
+
+    function toggleDoubt() {
+      doubtFlags[currentIndex] = !doubtFlags[currentIndex];
+      renderQuestion(currentIndex);
+    }
+
+    function prevQuestion() {
+      if (currentIndex > 0) renderQuestion(currentIndex - 1);
+    }
+
+    function nextQuestion() {
+      if (currentIndex < examQuestions.length - 1) {
+        renderQuestion(currentIndex + 1);
+      } else {
+        renderNavGrid();
+      }
+    }
+
+    function renderNavGrid() {
+      const grid = document.getElementById("nav-grid");
+      grid.innerHTML = "";
+      let answeredCount = 0;
+
+      examQuestions.forEach((_, idx) => {
+        const isAnswered = userAnswers[idx] !== null;
+        const isDoubt = doubtFlags[idx];
+        const isCurrent = idx === currentIndex;
+        if (isAnswered) answeredCount++;
+
+        let colorClass = "bg-slate-100 text-slate-700 border-slate-300 hover:bg-slate-200";
+        if (isDoubt) {
+          colorClass = "bg-amber-400 text-slate-900 border-amber-500 font-extrabold";
+        } else if (isAnswered) {
+          colorClass = "bg-emerald-600 text-white border-emerald-700 font-bold";
+        }
+
+        const ringClass = isCurrent ? "ring-2 ring-offset-1 ring-blue-700" : "";
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.onclick = () => renderQuestion(idx);
+        btn.className = `h-9 rounded-lg border text-xs transition ${colorClass} ${ringClass}`;
+        btn.textContent = idx + 1;
+        grid.appendChild(btn);
+      });
+
+      document.getElementById("progress-text").textContent = `${answeredCount}/${examQuestions.length} Dijawab`;
+    }
+
+    function confirmFinishExam() {
+      const unanswered = userAnswers.filter(a => a === null).length;
+      const msg = unanswered > 0
+        ? `Masih ada ${unanswered} soal yang belum dijawab. Yakin ingin mengakhiri simulasi dan melihat hasil bedah soal?`
+        : "Selesaikan simulasi sekarang dan tampilkan hasil analisa?";
+      if (confirm(msg)) {
+        finishExam();
+      }
+    }
+
+    // =========================================================================
+    // 6. ANALYTICS ENGINE & POST-TEST DIAGNOSIS
+    // =========================================================================
+    function finishExam() {
+      if (timerInterval) clearInterval(timerInterval);
+      document.getElementById("exam-topbar-controls").classList.add("hidden");
+      document.getElementById("view-exam").classList.add("hidden");
+      document.getElementById("view-result").classList.remove("hidden");
+
+      const name = document.getElementById("input-name").value.trim() || "Peserta Simulasi ASN";
+      const level = document.getElementById("input-level").value;
+      document.getElementById("res-title").textContent = `Laporan Hasil & Bedah Soal — ${name}`;
+      document.getElementById("res-subtitle").textContent = `Target Jenjang: ${level === "ALL" ? "Campuran Level 2 & 3" : level} • Total ${examQuestions.length} Soal`;
+
+      // Calculate Scores per Question & Cluster
+      const clusters = ["Manajerial", "Sosial Kultural", "Literasi Digital", "Potensi"];
+      const clusterStats = {};
+      clusters.forEach(c => clusterStats[c] = { earned: 0, max: 0, count: 0, time: 0 });
+
+      let totalEarned = 0;
+      let totalMax = 0;
+      let optimalCount = 0;
+      let totalTimeSpent = 0;
+      let sjtLowScoreCount = 0;
+
+      examQuestions.forEach((q, idx) => {
+        const maxQScore = Math.max(...q.shuffledOptions.map(o => o.score));
+        const chosenIdx = userAnswers[idx];
+        const earnedQScore = chosenIdx !== null ? q.shuffledOptions[chosenIdx].score : 0;
+        const tSpent = questionTimes[idx] || 0;
+
+        q._earned = earnedQScore;
+        q._max = maxQScore;
+        q._chosenIdx = chosenIdx;
+        q._timeSpent = tSpent;
+
+        totalEarned += earnedQScore;
+        totalMax += maxQScore;
+        totalTimeSpent += tSpent;
+
+        if (earnedQScore === maxQScore) optimalCount++;
+        if (q.type === "SJT" && earnedQScore <= 3) sjtLowScoreCount++;
+
+        if (!clusterStats[q.cluster]) {
+          clusterStats[q.cluster] = { earned: 0, max: 0, count: 0, time: 0 };
+        }
+        clusterStats[q.cluster].earned += earnedQScore;
+        clusterStats[q.cluster].max += maxQScore;
+        clusterStats[q.cluster].count += 1;
+        clusterStats[q.cluster].time += tSpent;
+      });
+
+      const pct = totalMax > 0 ? Math.round((totalEarned / totalMax) * 100) : 0;
+      const avgTime = examQuestions.length > 0 ? Math.round(totalTimeSpent / examQuestions.length) : 0;
+
+      // Update KPI Cards
+      document.getElementById("kpi-total-score").textContent = `${totalEarned} / ${totalMax}`;
+      document.getElementById("kpi-percent").textContent = `${pct}% Capaian Skor`;
+
+      const predEl = document.getElementById("kpi-predicate");
+      if (pct >= 85) {
+        predEl.textContent = "Sangat Optimal (Talent Pool)";
+        predEl.className = "text-lg sm:text-xl font-extrabold text-emerald-700 mt-1";
+      } else if (pct >= 72) {
+        predEl.textContent = "Memenuhi Syarat (MS)";
+        predEl.className = "text-lg sm:text-xl font-extrabold text-blue-700 mt-1";
+      } else {
+        predEl.textContent = "Perlu Penguatan Pola Pikir";
+        predEl.className = "text-lg sm:text-xl font-extrabold text-amber-600 mt-1";
+      }
+      document.getElementById("kpi-optimal-count").textContent = `${optimalCount} dari ${examQuestions.length} soal skor penuh`;
+
+      document.getElementById("kpi-avg-time").textContent = `${avgTime} dtk`;
+      document.getElementById("kpi-time-note").textContent = avgTime <= 60
+        ? "Ritme waktu sangat ideal untuk CAT"
+        : "Percepat baca kasus (< 60 dtk/soal)";
+
+      // Find Strongest & Weakest Active Clusters
+      const activeClusters = clusters.filter(c => clusterStats[c].count > 0);
+      const ranked = activeClusters.map(c => ({
+        name: c,
+        pct: Math.round((clusterStats[c].earned / clusterStats[c].max) * 100),
+        avgSec: Math.round(clusterStats[c].time / clusterStats[c].count)
+      })).sort((a, b) => b.pct - a.pct);
+
+      if (ranked.length > 0) {
+        document.getElementById("kpi-strongest").textContent = `${ranked[0].name} (${ranked[0].pct}%)`;
+        const lowest = ranked[ranked.length - 1];
+        document.getElementById("kpi-weakest").textContent = `Perlu atensi: ${lowest.name} (${lowest.pct}%)`;
+      }
+
+      // Render Cluster Progress Bars
+      const barsContainer = document.getElementById("cluster-bars");
+      barsContainer.innerHTML = `<h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Rincian Skor &amp; Kecepatan Per Klaster</h4>`;
+      ranked.forEach(item => {
+        const barColor = item.pct >= 80 ? "bg-emerald-600" : item.pct >= 65 ? "bg-blue-600" : "bg-amber-500";
+        barsContainer.innerHTML += `
+          <div>
+            <div class="flex justify-between text-xs font-bold mb-1">
+              <span class="text-slate-800">${item.name}</span>
+              <span class="text-slate-600">${item.pct}% • rata-rata ${item.avgSec} dtk/soal</span>
+            </div>
+            <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+              <div class="${barColor} h-2.5 rounded-full" style="width: ${item.pct}%"></div>
+            </div>
+          </div>
+        `;
+      });
+
+      // Generate Automated Mindset Diagnosis
+      const diagList = document.getElementById("diagnosis-list");
+      diagList.innerHTML = "";
+      const insights = [];
+
+      if (sjtLowScoreCount > 0) {
+        insights.push(`Terdapat <strong>${sjtLowScoreCount} soal studi kasus (SJT)</strong> yang mendapat skor &le; 3. Biasanya ini terjadi karena memilih opsi yang pasif menunggu perintah atasan atau melempar masalah ke unit lain. Ingat pola Level 3: <em>analisis akar masalah, koordinasi lintas unit, dan perbaiki SOP/sistem</em>.`);
+      } else {
+        insights.push(`Insting pengambilan keputusan manajerial dan sosial kultural Anda sudah sangat konsisten di <strong>Level 3 (proaktif dan sistemik)</strong>.`);
+      }
+
+      const potensiStat = ranked.find(r => r.name === "Potensi");
+      if (potensiStat) {
+        if (potensiStat.pct < 75) {
+          insights.push(`Pada <strong>Subtes Potensi (${potensiStat.pct}%)</strong>, periksa kembali sesi bedah soal di bawah untuk mengenali jebakan <em>silogisme negatif (Modus Tollens)</em> dan pertanyaan <em>sisa vs terpakai</em> pada hitungan persentase anggaran.`);
+        } else {
+          insights.push(`Ketajaman logika dan hitung cepat pada <strong>Subtes Potensi (${potensiStat.pct}%)</strong> sudah berada di zona aman.`);
+        }
+      }
+
+      const soskulStat = ranked.find(r => r.name === "Sosial Kultural");
+      if (soskulStat && soskulStat.pct < 85) {
+        insights.push(`Untuk <strong>Sosial Kultural (${soskulStat.pct}%)</strong>, pastikan Anda selalu memosisikan diri sebagai <strong>mediator netral yang aktif turun tangan</strong> saat terjadi gesekan warga atau perbedaan budaya kerja.`);
+      }
+
+      if (avgTime > 65) {
+        insights.push(`Rata-rata waktu pengerjaan Anda <strong>${avgTime} detik/soal</strong>. Saat tes BKN nanti, biasakan membaca kalimat pertanyaan di akhir paragraf terlebih dahulu agar lebih hemat waktu.`);
+      }
+
+      insights.forEach(txt => {
+        const li = document.createElement("li");
+        li.innerHTML = txt;
+        diagList.appendChild(li);
+      });
+
+      // Render Radar Chart
+      renderRadarChart(clusters, clusterStats);
+
+      // Default to showing NEEDS_REVIEW if any exist, otherwise ALL
+      const needsReviewCount = examQuestions.filter(q => q._earned < q._max).length;
+      currentReviewFilter = needsReviewCount > 0 ? "NEEDS_REVIEW" : "ALL";
+      currentClusterFilter = "ALL";
+      updateFilterButtonStyles();
+      renderReviewCards();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderRadarChart(clusters, stats) {
+      const ctx = document.getElementById("radarChart").getContext("2d");
+      if (radarChartInstance) radarChartInstance.destroy();
+
+      const values = clusters.map(c => {
+        if (!stats[c] || stats[c].max === 0) return 0;
+        return Math.round((stats[c].earned / stats[c].max) * 100);
+      });
+
+      radarChartInstance = new Chart(ctx, {
+        type: "radar",
+        data: {
+          labels: clusters,
+          datasets: [{
+            label: "Capaian (%)",
+            data: values,
+            backgroundColor: "rgba(29, 78, 216, 0.2)",
+            borderColor: "rgba(29, 78, 216, 1)",
+            pointBackgroundColor: "rgba(29, 78, 216, 1)",
+            borderWidth: 2
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            r: {
+              min: 0,
+              max: 100,
+              ticks: { stepSize: 25, font: { size: 10 } },
+              pointLabels: { font: { size: 11, weight: "bold" } }
+            }
+          },
+          plugins: {
+            legend: { display: false }
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // 7. SESI BEDAH SOAL INTERAKTIF
+    // =========================================================================
+    function filterReview(mode) {
+      currentReviewFilter = mode;
+      updateFilterButtonStyles();
+      renderReviewCards();
+    }
+
+    function filterCluster(cluster) {
+      currentClusterFilter = cluster;
+      updateFilterButtonStyles();
+      renderReviewCards();
+    }
+
+    function updateFilterButtonStyles() {
+      ["NEEDS_REVIEW", "ALL", "OPTIMAL"].forEach(m => {
+        const btn = document.getElementById(`filter-${m}`);
+        if (m === currentReviewFilter) {
+          btn.className = "review-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-blue-700 text-white shadow-sm transition";
+        } else {
+          btn.className = "review-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition";
+        }
+      });
+
+      ["ALL", "Manajerial", "Sosial Kultural", "Literasi Digital", "Potensi"].forEach(c => {
+        const btn = document.getElementById(`cfilter-${c}`);
+        if (c === currentClusterFilter) {
+          btn.className = "cfilter-btn px-3 py-1 rounded-lg text-xs font-bold bg-slate-800 text-white";
+        } else {
+          btn.className = "cfilter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200";
+        }
+      });
+    }
+
+    function renderReviewCards() {
+      const container = document.getElementById("review-cards-container");
+      container.innerHTML = "";
+      const letters = ["A", "B", "C", "D", "E"];
+
+      const filtered = examQuestions
+        .map((q, originalIdx) => ({ ...q, originalIdx }))
+        .filter(q => {
+          if (currentReviewFilter === "NEEDS_REVIEW" && q._earned >= q._max) return false;
+          if (currentReviewFilter === "OPTIMAL" && q._earned < q._max) return false;
+          if (currentClusterFilter !== "ALL" && q.cluster !== currentClusterFilter) return false;
+          return true;
+        });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-10 bg-slate-50 rounded-2xl border border-slate-200 text-sm text-slate-600">
+            Tidak ada soal pada kategori filter ini. Silakan pilih filter <strong>Semua Soal</strong> untuk melihat seluruh pembahasan.
+          </div>
+        `;
+        return;
+      }
+
+      filtered.forEach(q => {
+        const isOptimal = q._earned === q._max;
+        const bestOptIdx = q.shuffledOptions.findIndex(o => o.score === q._max);
+        const chosenOpt = q._chosenIdx !== null ? q.shuffledOptions[q._chosenIdx] : null;
+
+        // Status Badge
+        let statusBadge = "";
+        if (q._chosenIdx === null) {
+          statusBadge = `<span class="px-3 py-1 rounded-lg text-xs font-extrabold bg-slate-200 text-slate-800">TIDAK DIJAWAB (SKOR 0/${q._max})</span>`;
+        } else if (isOptimal) {
+          statusBadge = `<span class="px-3 py-1 rounded-lg text-xs font-extrabold bg-emerald-100 text-emerald-800">OPTIMAL • SKOR ${q._earned}/${q._max}</span>`;
+        } else {
+          statusBadge = `<span class="px-3 py-1 rounded-lg text-xs font-extrabold bg-rose-100 text-rose-800">PERLU DIBEDAH • SKOR ${q._earned}/${q._max}</span>`;
+        }
+
+        // Options Breakdown HTML
+        let optionsHTML = "";
+        q.shuffledOptions.forEach((opt, idx) => {
+          const isUserPick = idx === q._chosenIdx;
+          const isBest = idx === bestOptIdx;
+
+          let cardStyle = "border-slate-200 bg-white text-slate-700";
+          let tags = "";
+
+          if (isBest && isUserPick) {
+            cardStyle = "border-emerald-500 bg-emerald-50/70 text-emerald-950 font-semibold";
+            tags = `<span class="ml-2 inline-block text-[11px] font-extrabold px-2 py-0.5 rounded bg-emerald-600 text-white">Pilihan Anda • Kunci Terbaik (${opt.score} Poin)</span>`;
+          } else if (isBest) {
+            cardStyle = "border-emerald-500 bg-emerald-50/60 text-emerald-950 font-semibold";
+            tags = `<span class="ml-2 inline-block text-[11px] font-extrabold px-2 py-0.5 rounded bg-emerald-600 text-white">Kunci Maksimal (${opt.score} Poin)</span>`;
+          } else if (isUserPick) {
+            cardStyle = "border-rose-400 bg-rose-50/70 text-rose-950 font-semibold";
+            tags = `<span class="ml-2 inline-block text-[11px] font-extrabold px-2 py-0.5 rounded bg-rose-600 text-white">Pilihan Anda (${opt.score} Poin)</span>`;
+          } else if (q.type === "SJT") {
+            tags = `<span class="ml-2 inline-block text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-500">Bobot ${opt.score}</span>`;
+          }
+
+          optionsHTML += `
+            <div class="p-3 rounded-xl border text-xs sm:text-sm flex items-start gap-3 ${cardStyle}">
+              <span class="w-6 h-6 rounded-md bg-slate-800 text-white flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">
+                ${letters[idx]}
+              </span>
+              <div class="flex-1">
+                <span>${opt.text}</span>
+                ${tags}
+              </div>
+            </div>
+          `;
+        });
+
+        // Personalized Diagnosis Box (Just like our chat review!)
+        let userFeedbackBlock = "";
+        if (q._chosenIdx === null) {
+          userFeedbackBlock = `
+            <div class="bg-amber-50 border-l-4 border-amber-500 p-3.5 rounded-r-xl text-xs sm:text-sm text-amber-950">
+              <div class="font-extrabold text-amber-800 mb-0.5">Catatan Manajemen Waktu:</div>
+              Anda melewatkan soal ini tanpa memilih jawaban. Pada sistem CAT BKN tidak ada pengurangan nilai untuk jawaban salah, sehingga pastikan semua nomor terisi sebelum waktu habis.
+            </div>
+          `;
+        } else if (!isOptimal) {
+          userFeedbackBlock = `
+            <div class="bg-rose-50 border-l-4 border-rose-500 p-3.5 rounded-r-xl text-xs sm:text-sm text-rose-950">
+              <div class="font-extrabold text-rose-800 mb-0.5">Bedah Pilihan Anda (${letters[q._chosenIdx]} • Skor ${q._earned}):</div>
+              ${chosenOpt.feedback || "Opsi ini belum mencerminkan tingkat inisiatif dan ketuntasan solusi yang diharapkan pada jenjang ini."}
+            </div>
+          `;
+        } else {
+          userFeedbackBlock = `
+            <div class="bg-emerald-50 border-l-4 border-emerald-500 p-3.5 rounded-r-xl text-xs sm:text-sm text-emerald-950">
+              <div class="font-extrabold text-emerald-800 mb-0.5">Analisa Pilihan Anda (${letters[q._chosenIdx]} • Skor Maksimal):</div>
+              ${chosenOpt.feedback || "Pilihan Anda sudah sangat tepat dan sesuai dengan indikator kompetensi tertinggi."}
+            </div>
+          `;
+        }
+
+        const card = document.createElement("div");
+        card.className = "border border-slate-200 rounded-2xl p-5 sm:p-6 bg-white shadow-xs space-y-4";
+        card.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-extrabold text-sm text-slate-900">No. ${q.originalIdx + 1}</span>
+              <span class="text-xs font-bold px-2.5 py-0.5 rounded bg-blue-50 text-blue-800">${q.cluster} • ${q.sub}</span>
+              <span class="text-xs font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-600">${q.level}</span>
+              <span class="text-xs text-slate-500">&bull; ${q._timeSpent} detik</span>
+            </div>
+            ${statusBadge}
+          </div>
+
+          <p class="text-sm sm:text-[15px] font-medium text-slate-800 leading-relaxed whitespace-pre-line">${q.question}</p>
+
+          <div class="space-y-2">${optionsHTML}</div>
+
+          <div class="space-y-2.5 pt-2">
+            ${userFeedbackBlock}
+
+            <div class="bg-blue-50/80 border-l-4 border-blue-600 p-3.5 rounded-r-xl text-xs sm:text-sm text-slate-800">
+              <div class="font-extrabold text-blue-900 mb-0.5">Kunci Pola Pikir / Rumus Cepat (${letters[bestOptIdx]}):</div>
+              ${q.rationale}
+            </div>
+
+            <div class="bg-slate-900 text-white px-4 py-3 rounded-xl text-xs sm:text-sm flex items-start gap-2.5">
+              <span class="text-amber-400 font-extrabold shrink-0">PRINSIP PEGANGAN:</span>
+              <span class="text-slate-100">${q.takeaway}</span>
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function restartSameConfig() {
+      startExam();
+    }
+
+    function backToLobby() {
+      if (timerInterval) clearInterval(timerInterval);
+      document.getElementById("exam-topbar-controls").classList.add("hidden");
+      document.getElementById("view-exam").classList.add("hidden");
+      document.getElementById("view-result").classList.add("hidden");
+      document.getElementById("view-lobby").classList.remove("hidden");
+    }
+  </script>
+</body>
+</html>
